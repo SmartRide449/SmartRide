@@ -131,5 +131,17 @@ function report(){alert('📄 TODAY REPORT\n\n'+
 'Captain payout: '+money(total*(100-rate)/100)+'\n\n'+
 'SmartRide CEO: Syed 👑')}
 render();drawBars();
-setTimeout(addTxn,1500);
+setTimeout(addTxn,1500);<div style="background:#fff;margin:16px;padding:16px;border-radius:16px">
+<h3>💰 Commission 15%</h3>
+<input id="fare" type="number" placeholder="Ride fare ₹" style="width:100%;padding:12px;font-size:16px">
+<button onclick="calc()" style="width:100%;padding:12px;margin-top:10px;background:#000;color:#fff;border:0;border-radius:10px">Calculate</button>
+<p id="result"></p>
+</div>
+<script>
+function calc(){
+let f=+document.getElementById('fare').value;
+document.getElementById('result').innerHTML=
+'👑 CEO 15%: <b>₹'+(f*0.15)+'</b><br>🏍️ Captain 85%: <b>₹'+(f*0.85)+'</b>';
+}
+</script>
 </script></body></html>

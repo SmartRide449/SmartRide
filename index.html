@@ -3,8 +3,7 @@
 <title>SmartRide</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#e8eef2}
-#map{height:100vh;background:linear-gradient(90deg,#0000 49%,#fff 50%,#0000 51%),linear-gradient(#0000 49%,#fff 50%,#0000 51%),#dce8dd;background-size:90px 90px}
-.pin{position:fixed;top:34%;left:48%;font-size:44px}
+#map{width:100%;height:100vh;border:0}
 #sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:18px;box-shadow:0 -4px 20px #0003;max-height:82vh;overflow:auto}
 .logo{font-size:26px;font-weight:900}.logo span{color:#f5b800}
 .search{border:2px solid #eee;border-radius:30px;padding:15px;font-size:18px;font-weight:bold;margin:12px 0;cursor:pointer}
@@ -26,13 +25,16 @@ input{width:100%;background:#262626;border:0;color:#fff;border-radius:14px;paddi
 .acts{display:flex;gap:10px}.acts button{flex:1;padding:14px;border:0;border-radius:30px;font-weight:bold;cursor:pointer}
 .dark{background:#111;color:#fff}.grey{background:#f0f0f0}
 .driver{display:flex;gap:14px;align-items:center;background:#f8f9fb;border-radius:20px;padding:14px;margin-top:10px}
-.plate{margin-left:auto;background:#fff;border:3px solid #111;border-radius:10px;padding:7px;font-weight:900;white-space:nowrap}
+.driver img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #ffcf00}
+.plateBox{text-align:center;margin-top:12px}
+.plate{display:inline-block;background:#fff;border:3px solid #111;border-radius:10px;padding:8px 14px;font-size:24px;font-weight:900;letter-spacing:1px;box-shadow:0 2px 8px #0002}
+.plate small{background:#2456a6;color:#fff;border-radius:4px;padding:2px 5px;font-size:11px;vertical-align:middle}
 .stars{font-size:42px;text-align:center;letter-spacing:8px}.stars span{color:#ddd;cursor:pointer}.stars span.on{color:#f5b800}
 .nav{display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:16px;padding-top:12px;text-align:center;font-size:13px}
 .nav div{cursor:pointer}
 @media(min-width:700px){#sheet{left:50%;right:auto;transform:translateX(-50%);width:480px;border-radius:24px;bottom:20px}}
 </style></head><body>
-<div id="map"></div><div class="pin">📍</div>
+<iframe id="map" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=80.24%2C13.05%2C80.30%2C13.11&layer=mapnik&marker=13.0827%2C80.2707"></iframe>
 <div id="searchBox">
 <h2><span onclick="closeS()" style="cursor:pointer">←</span> Plan your ride</h2>
 <input id="pickup" placeholder="○ Pickup location">
@@ -58,37 +60,50 @@ input{width:100%;background:#262626;border:0;color:#fff;border-radius:14px;paddi
 <button class="btn" id="bookBtn" onclick="book()">Book Bike</button></div>
 <div id="driver"><div class="head" id="arrive">Finding driver...</div><div class="barBox"><div id="bar"></div></div>
 <div id="dinfo" style="display:none">
-<div class="driver"><div style="font-size:44px">👨🏽</div><div><b style="font-size:21px">Karthik</b><br><span class="small">⭐ 4.8 • <span id="vehLine"></span></span></div><div class="plate">TN 09 AB 1234</div></div>
-<p class="small" style="text-align:center">Share this OTP with driver</p><div class="otp" id="otp"></div>
-<div class="acts"><button class="dark" onclick="location.href='tel:+919876543210'">📞 Call</button><button class="grey" onclick="alert('Karthik: Vandhutu iruken sir 🏍️')">💬 Message</button></div>
+<div class="driver"><img src="https://randomuser.me/api/portraits/men/32.jpg" onerror="this.style.display='none'"><div><b style="font-size:22px">Syed</b><br><span class="small">⭐ 4.8 • 2,340 rides<br><span id="vehLine"></span><br>📞 7845484281</span></div></div>
+<div style="font-size:36px;text-align:center;margin-top:8px" id="vehIcon">🏍️</div>
+<div class="plateBox"><div class="plate"><small>IND</small> TN 09 AB 1234</div></div>
+<p class="small" style="text-align:center">Share this OTP with Syed</p><div class="otp" id="otp"></div>
+<div class="acts"><button class="dark" onclick="location.href='tel:+917845484281'">📞 Call Syed</button><button class="grey" onclick="alert('Syed: Vandhutu iruken sir 🏍️')">💬 Message</button></div>
 <button class="btn" id="startBtn" style="display:none;background:#22aa55;color:#fff" onclick="startTrip()">✅ OTP verified • Start trip</button>
 <button class="btn grey" onclick="location.reload()">Cancel ride</button>
 </div></div>
 <div id="trip"><div class="head">On trip 🏍️</div><div class="barBox"><div id="tbar"></div></div>
+<div class="driver"><img src="https://randomuser.me/api/portraits/men/32.jpg" style="width:56px;height:56px" onerror="this.style.display='none'"><div><b>Syed</b><br><span class="small">⭐ 4.8 • TN 09 AB 1234</span></div></div>
 <div class="row"><span>📍 Drop</span><span id="tdrop"></span></div>
 <div class="row"><span>⏱️ Reaching in</span><span id="teta"></span></div>
 <div class="acts" style="margin-top:14px"><button class="grey" onclick="alert('Trip link copied 🔗')">🔗 Share</button><button class="dark" onclick="alert('SOS sent 🛡️')">🛡️ SOS</button></div></div>
 <div id="done"><div class="head" style="text-align:center">Trip completed ✅</div><h1 style="text-align:center" id="total"></h1><div id="bill"></div>
 <div id="pay"><button class="btn" onclick="payNow('UPI')">📱 Pay with UPI</button><button class="btn grey" onclick="payNow('Cash')">Paid in Cash</button></div>
-<div id="rate" style="display:none"><p style="text-align:center;font-weight:bold">Rate Karthik</p><div class="stars" id="stars"></div>
+<div id="rate" style="display:none"><p style="text-align:center;font-weight:bold">Rate Syed</p><div class="stars" id="stars"></div>
 <button class="btn" onclick="finish()">Submit</button></div></div>
 </div>
 <script>
 var $=function(id){return document.getElementById(id)};
 var from=null,to=null,base=0,fare=0,final=0,used=false,mins=0,rating=0;
 var vehicles=[
-{name:'Bike',icon:'🏍️',desc:'Quick Bike rides',mult:1,eta:2,model:'Honda Shine'},
-{name:'Auto',icon:'🛺',desc:'Comfy auto rides',mult:1.6,eta:4,model:'Bajaj RE'},
-{name:'Cab',icon:'🚕',desc:'AC car rides',mult:2.8,eta:5,model:'Maruti Swift'}];
+{name:'Bike',icon:'🏍️',desc:'Quick Bike rides',mult:1,eta:2,model:'Honda Shine • Black'},
+{name:'Auto',icon:'🛺',desc:'Comfy auto rides',mult:1.6,eta:4,model:'Bajaj RE • Yellow'},
+{name:'Cab',icon:'🚕',desc:'AC car rides',mult:2.8,eta:5,model:'Maruti Swift • White'}];
 var veh=vehicles[0];
 var places="Guindy Metro|13.009|80.213;Chennai Central Metro|13.082|80.275;Egmore Metro|13.078|80.261;Koyambedu Metro|13.073|80.195;Vadapalani Metro|13.052|80.212;Ashok Nagar Metro|13.038|80.211;Alandur Metro|13.004|80.201;Chennai Airport|13.06|80.169;Tambaram|12.925|80.117;Velachery|12.978|80.221;Phoenix Marketcity|12.991|80.217;T Nagar|13.042|80.234;Marina Beach|13.05|80.282;Adyar|13.001|80.257;Porur|13.038|80.156;Sholinganallur|12.901|80.228;Perungudi|12.965|80.246;Mylapore|13.034|80.268;Ambattur|13.114|80.154;Avadi|13.114|80.101;Perambur|13.11|80.239;Chromepet|12.951|80.146;Pallavaram|12.967|80.15;Kilambakkam Bus Stand|12.879|80.078;Anna Nagar|13.087|80.209;Thiruvanmiyur|12.983|80.259;Medavakkam|12.922|80.192;Siruseri IT Park|12.835|80.22;Home|13.04|80.23;Work|12.99|80.22"
 .split(';').map(function(s){var a=s.split('|');return{name:a[0],lat:+a[1],lon:+a[2]}});
 var hr=new Date().getHours();
 $('greet').innerText=(hr<12?'Good morning ☀️':hr<17?'Good afternoon 🌤️':'Good evening 🌙')+' '+(localStorage.getItem('sr_name')||'');
+var lastMap=0;
+if(navigator.geolocation)navigator.geolocation.watchPosition(function(p){
+var la=p.coords.latitude,lo=p.coords.longitude;
+if(!from)from={name:'Current location',lat:la,lon:lo};
+if(Date.now()-lastMap<15000)return;lastMap=Date.now();
+$('map').src='https://www.openstreetmap.org/export/embed.html?bbox='+(lo-0.01)+'%2C'+(la-0.01)+'%2C'+(lo+0.01)+'%2C'+(la+0.01)+'&layer=mapnik&marker='+la+'%2C'+lo;
+},function(){},{enableHighAccuracy:true});
 function openS(){$('searchBox').style.display='block';showList('')}
 function closeS(){$('searchBox').style.display='none'}
 function quick(n){openS();$('drop').value=n;showList(n)}
-function useCurrent(){$('cur').innerText='Location edukuren...';
+function useCurrent(){if(from&&from.name=='Current location'){
+$('pickup').value='Current location';$('cur').innerText='✅ Current location set';
+if(to)route();return}
+$('cur').innerText='Location edukuren...';
 navigator.geolocation.getCurrentPosition(function(p){
 from={name:'Current location',lat:p.coords.latitude,lon:p.coords.longitude};
 $('pickup').value='Current location';$('cur').innerText='✅ Current location set';
@@ -124,13 +139,14 @@ $('bookBtn').innerText='Book Bike';render()}
 function coupon(){if(used)return;used=true;final=Math.round(fare*0.8);
 $('coup').innerText='Applied ✅';render()}
 function book(){$('fare').style.display='none';$('driver').style.display='block';
-$('vehLine').innerText=veh.icon+' '+veh.model;$('bar').style.width='15%';
+$('vehLine').innerText=veh.icon+' '+veh.model;$('vehIcon').innerText=veh.icon;
+$('bar').style.width='15%';
 setTimeout(function(){$('dinfo').style.display='block';
 var otp=String(Math.floor(1000+Math.random()*9000));
 $('otp').innerHTML=otp.split('').map(function(n){return'<span>'+n+'</span>'}).join('');
-var sec=10;$('arrive').innerText='Arriving in 0:10';
+var sec=10;$('arrive').innerText='Syed arriving in 0:10';
 var t=setInterval(function(){sec--;
-$('arrive').innerText=sec>0?'Arriving in 0:'+String(sec).padStart(2,'0'):'Driver arrived ✅';
+$('arrive').innerText=sec>0?'Syed arriving in 0:'+String(sec).padStart(2,'0'):'Syed has arrived ✅';
 $('bar').style.width=(15+(10-sec)*8.5)+'%';
 if(sec<=0){clearInterval(t);$('startBtn').style.display='block'}},1000)},2000)}
 function startTrip(){$('driver').style.display='none';$('trip').style.display='block';
@@ -151,7 +167,7 @@ Array.from($('stars').children).forEach(function(e,j){e.className=j<n?'on':''})}
 $('stars').appendChild(s)})(i);
 alert('Payment successful via '+m+' ✅')}
 function finish(){var h=[];try{h=JSON.parse(localStorage.getItem('sr_rides')||'[]')}catch(e){}
-h.unshift(veh.icon+' '+to.name+' • ₹'+final+' • ⭐ '+rating);
+h.unshift(veh.icon+' '+to.name+' • ₹'+final+' • ⭐ '+rating+' • Syed');
 localStorage.setItem('sr_rides',JSON.stringify(h.slice(0,10)));
 alert('Thanks da! ⭐ '+rating);location.reload()}
 function showRides(){var h=[];try{h=JSON.parse(localStorage.getItem('sr_rides')||'[]')}catch(e){}
@@ -159,6 +175,6 @@ alert(h.length?h.join('\n'):'Innum ride pannala da')}
 function wallet(){var w=+localStorage.getItem('sr_wallet')||0;
 var a=prompt('👛 Balance ₹'+w+'\nAdd amount:');if(a){w+=+a;
 localStorage.setItem('sr_wallet',w);alert('Wallet ₹'+w+' ✅')}}
-function account(){var n=prompt('Un peru:',localStorage.getItem('sr_name')||'');
+function account(){var n=prompt('Un peru:',localStorage.getItem('sr_name')||'Syed');
 if(n){localStorage.setItem('sr_name',n);location.reload()}}
 </script></body></html>

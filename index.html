@@ -284,3 +284,80 @@ $('options').innerHTML='<p>Finding route...</p>';used=false;$('coup').innerText=
 var r=await fetch('https://router.project-osrm.org/route/v1/driving/'+from.lon+','+from.lat+';'+to.lon+','+to.lat+'?overview=full&geometries=geojson');
 var rt=(await r.json()).routes[0];
 coords=rt.geometry.coordinates.map
+  <script>
+var $=function(id){return document.getElementById(id)};
+var from=null,to=null,base=0,fare=0,final=0,used=false,mins=0,rating=0;
+var vehicles=[
+{name:'Bike',icon:'🏍️',desc:'Quick Bike rides',mult:1,eta:2,model:'Honda Shine'},
+{name:'Auto',icon:'🛺',desc:'Comfy auto rides',mult:1.6,eta:4,model:'Bajaj RE'},
+{name:'Cab',icon:'🚕',desc:'AC car rides',mult:2.8,eta:5,model:'Maruti Swift'}];
+var veh=vehicles[0];
+var places="Guindy Metro|13.009|80.213;Chennai Central Metro|13.082|80.275;Egmore Metro|13.078|80.261;Koyambedu Metro|13.073|80.195;Vadapalani Metro|13.052|80.212;Ashok Nagar Metro|13.038|80.211;Alandur Metro|13.004|80.201;Chennai Airport|13.06|80.169;Tambaram|12.925|80.117;Velachery|12.978|80.221;Phoenix Marketcity|12.991|80.217;T Nagar|13.042|80.234;Marina Beach|13.05|80.282;Adyar|13.001|80.257;Porur|13.038|80.156;Sholinganallur|12.901|80.228;Perungudi|12.965|80.246;Mylapore|13.034|80.268;Ambattur|13.114|80.154;Avadi|13.114|80.101;Perambur|13.11|80.239;Chromepet|12.951|80.146;Pallavaram|12.967|80.15;Kilambakkam Bus Stand|12.879|80.078;Anna Nagar|13.087|80.209;Thiruvanmiyur|12.983|80.259;Medavakkam|12.922|80.192;Siruseri IT Park|12.835|80.22;Home|13.04|80.23;Work|12.99|80.22"
+.split(';').map(function(s){var a=s.split('|');return{name:a[0],lat:+a[1],lon:+a[2]}});
+var hr=new Date().getHours();
+$('greet').innerText=(hr<12?'Good morning ☀️':hr<17?'Good afternoon 🌤️':'Good evening 🌙')+' '+(localStorage.getItem('sr_name')||'');
+function openS(){$('searchBox').style.display='block';showList('')}
+function closeS(){$('searchBox').style.display='none'}
+function quick(n){openS();$('drop').value=n;showList(n)}
+function useCurrent(){$('cur').innerText='Location edukuren...';
+navigator.geolocation.getCurrentPosition(function(p){
+from={name:'Current location',lat:p.coords.latitude,lon:p.coords.longitude};
+$('pickup').value='Current location';$('cur').innerText='✅ Current location set';
+if(to)route()},function(){$('cur').innerText='Permission kodu, illana pickup type pannu'})}
+function km(a,b){var x=(b.lat-a.lat)*111,y=(b.lon-a.lon)*108;
+return Math.sqrt(x*x+y*y)}
+function showList(q){q=q.toLowerCase();$('list').innerHTML='';
+places.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1}).slice(0,10)
+.forEach(function(p){var d=document.createElement('div');d.className='place';
+d.innerHTML='<b>'+(p.name.indexOf('Metro')>-1?'🚇 ':'◎ ')+p.name+'</b><span>Chennai</span>';
+d.onclick=function(){
+if(document.activeElement==$('pickup')&&!$('drop').value){
+from=p;$('pickup').value=p.name;$('drop').focus();showList('')}
+else{to=p;$('drop').value=p.name;
+if(!from){from={name:'Chennai Central',lat:13.082,lon:80.275};$('pickup').value='Chennai Central'}
+route()}};
+$('list').appendChild(d)})}
+$('drop').oninput=function(){showList(this.value)};
+$('pickup').oninput=function(){from=null;showList(this.value)};
+function render(){$('options').innerHTML='';
+vehicles.forEach(function(v){var d=document.createElement('div');
+d.className='card'+(v==veh?' sel':'');
+var f=Math.round(base*v.mult);if(used)f=Math.round(f*0.8);
+d.innerHTML='<div><h3 style="margin:0">'+v.icon+' '+v.name+'</h3><p class="small" style="margin:3px 0">'+v.desc+'</p><p style="margin:0">'+v.eta+' mins away • '+mins+' mins trip</p></div><div class="price">₹'+f+'</div>';
+d.onclick=function(){veh=v;fare=Math.round(base*v.mult);
+final=used?Math.round(fare*0.8):fare;$('bookBtn').innerText='Book '+v.name;render()};
+$('options').appendChild(d)})}
+function route(){closeS();$('homeBox').style.display='none';$('fare').style.display='block';
+var dist=Math.max(1,km(from,to));mins=Math.max(3,Math.round(dist/25*60));
+base=Math.max(30,Math.round(dist*9));veh=vehicles[0];fare=base;final=base;used=false;
+$('coup').innerText='Apply';
+$('routeLine').innerText=from.name+' → '+to.name+' • '+dist.toFixed(1)+' km';
+$('bookBtn').innerText='Book Bike';render()}
+function coupon(){if(used)return;used=true;final=Math.round(fare*0.8);
+$('coup').innerText='Applied ✅';render()}
+function book(){$('fare').style.display='none';$('driver').style.display='block';
+$('vehLine').innerText=veh.icon+' '+veh.model;$('bar').style.width='15%';
+setTimeout(function(){$('dinfo').style.display='block';
+var otp=String(Math.floor(1000+Math.random()*9000));
+$('otp').innerHTML=otp.split('').map(function(n){return'<span>'+n+'</span>'}).join('');
+var sec=10;$('arrive').innerText='Arriving in 0:10';
+var t=setInterval(function(){sec--;
+$('arrive').innerText=sec>0?'Arriving in 0:'+String(sec).padStart(2,'0'):'Driver arrived ✅';
+$('bar').style.width=(15+(10-sec)*8.5)+'%';
+if(sec<=0){clearInterval(t);$('startBtn').style.display='block'}},1000)},2000)}
+function startTrip(){$('driver').style.display='none';$('trip').style.display='block';
+$('tdrop').innerText=to.name;var step=0;
+var t=setInterval(function(){step++;$('tbar').style.width=(step/15*100)+'%';
+var left=Math.ceil(mins*(1-step/15));$('teta').innerText=left>0?left+' mins':'Arriving';
+if(step>=15){clearInterval(t);complete()}},1000)}
+function complete(){$('trip').style.display='none';$('done').style.display='block';
+$('total').innerText='₹'+final;
+$('bill').innerHTML='<div class="row"><span>'+veh.name+' fare</span><span>₹'+fare+'</span></div>'+
+(fare>final?'<div class="row"><span>FIRST20</span><span>-₹'+(fare-final)+'</span></div>':'')+
+'<div class="row"><span>Total</span><span>₹'+final+'</span></div>'}
+function payNow(m){$('pay').style.display='none';$('rate').style.display='block';
+$('stars').innerHTML='';
+for(var i=1;i<=5;i++)(function(n){var s=document.createElement('span');s.innerText='★';
+s.onclick=function(){rating=n;
+Array.from($('stars').children).forEach(function(e
+  

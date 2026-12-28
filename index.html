@@ -43,7 +43,7 @@ line=L.geoJSON(rt.geometry,{style:{color:'blue',weight:5}}).addTo(map);
 map.fitBounds(line.getBounds());
 var km=(rt.distance/1000).toFixed(1);
 var price=Math.round(30+km*14);
-fare.innerText=`${km} km • ${Math.round(rt.duration/60)} mins • Fare ₹${price}`;
+fare.innerText=`🏍️ ${km} km • ${Math.round(km/25*60)} mins • ₹${price}`;} km • ${Math.round(rt.duration/60)} mins • Fare ₹${price}`;
 }
 </script>
 </body>

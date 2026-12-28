@@ -2,80 +2,117 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartRide Bike</title>
+<title>SmartRide</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-body{margin:0;font-family:sans-serif}
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0}
 #map{height:100vh}
-#box{position:fixed;top:10px;left:10px;right:10px;z-index:999;background:#fff;padding:12px;border-radius:16px;box-shadow:0 2px 12px #0003}
-input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
-.list{background:#fff;border-radius:10px;overflow:hidden}
-.list div{padding:11px;border-bottom:1px solid #eee;font-size:15px}
-.list div:active{background:#fff7cc}
-#bike{background:#fff7cc;border:2px solid #ffcc00;border-radius:12px;padding:10px;margin:8px 0;font-weight:bold}
-#fare{font-weight:bold;margin-top:8px;text-align:center;font-size:18px}
-#gps{width:100%;padding:11px;background:#fff;color:#111;border:1px solid #ccc;border-radius:10px;font-size:15px;font-weight:bold}
-#book{display:none;width:100%;padding:13px;background:#ffcc00;color:#000;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:6px}
-#driver{display:none;background:#eaffea;border:2px solid #22aa55;border-radius:12px;padding:12px;margin-top:10px;text-align:center;font-size:17px;line-height:1.6}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:999;background:#fff;border-radius:24px 24px 0 0;padding:18px;box-shadow:0 -4px 20px #0003;max-height:72vh;overflow:auto}
+#loc{position:fixed;top:14px;left:14px;right:14px;z-index:998;background:#fff;border-radius:30px;padding:12px 16px;box-shadow:0 2px 12px #0003;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search{border:2px solid #eee;border-radius:30px;padding:15px 18px;font-size:18px;font-weight:bold}
+input{width:100%;padding:14px;margin:6px 0;border:1px solid #ddd;border-radius:14px;font-size:16px}
+.list div{padding:13px 4px;border-bottom:1px dashed #ddd}
+.list b{display:block;font-size:16px}
+.list span{color:#666;font-size:14px}
+.recent{padding:14px 4px;border-bottom:1px dashed #ddd}
+.recent b{display:block}
+.recent span{color:#666;font-size:14px}
+.card{background:#f4f7fb;border-radius:18px;padding:18px;margin-top:16px}
+.card h2{margin:4px 0}
+#fareSheet{display:none}
+.bikeCard{border:2px solid #234;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.bikeCard h3{margin:0 0 4px}
+.bikeCard p{margin:2px 0;color:#555}
+.price{font-size:22px;font-weight:bold}
+#book{width:100%;padding:16px;background:#ffcf00;border:0;border-radius:30px;font-size:18px;font-weight:bold;margin-top:14px}
+#driver{display:none;background:#eaffea;border:2px solid #22aa55;border-radius:16px;padding:14px;margin-top:12px;text-align:center;line-height:1.7}
+.small{color:#666}
 </style>
 </head>
 <body>
-<div id="box">
-<b>🏍️ SmartRide Bike</b>
+<div id="loc">🟢 Locating...</div>
+<div id="map"></div>
+
+<div id="sheet">
+<div id="home">
+<div class="search" onclick="openSearch()">🔍 Where do you want to go?</div>
+<div id="recents"></div>
+<div class="card"><span class="small">Zip through traffic</span><h2>🏍️ Book Bike</h2><span class="small">Quick Bike rides • ₹9/km</span></div>
+</div>
+
+<div id="searchBox" style="display:none">
 <input id="pickup" placeholder="🟢 Pickup location" autocomplete="off">
 <div id="pickupList" class="list"></div>
-<button id="gps" onclick="useLocation()">📍 Use current location</button>
-<input id="drop" placeholder="🔴 Drop location" autocomplete="off">
+<input id="drop" placeholder="🔴 Where do you want to go?" autocomplete="off">
 <div id="dropList" class="list"></div>
-<div id="bike">🏍️ Bike &nbsp;•&nbsp; ₹9/km</div>
-<div id="fare"></div>
-<button id="book" onclick="bookRide()">Book Bike 🏍️</button>
+</div>
+
+<div id="fareSheet">
+<div class="bikeCard">
+<div><h3>🏍️ Bike</h3><p>Quick Bike rides</p><p id="eta"></p></div>
+<div class="price" id="price"></div>
+</div>
+<p style="font-weight:bold">💵 Cash &nbsp;›</p>
+<button id="book" onclick="bookRide()">Book Now</button>
 <div id="driver"></div>
 </div>
-<div id="map"></div>
+</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var map=L.map('map',{zoomControl:false}).setView([13.0827,80.2707],12);
-L.control.zoom({position:'bottomright'}).addTo(map);
+var map=L.map('map',{zoomControl:false}).setView([13.0827,80.2707],13);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-var line, marker, from=null, to=null, timer;
+var line,marker,from=null,to=null,timer;
+var places=[
+{name:'Kathipara Bridge',sub:'Guindy, Chennai'},
+{name:'Alandur Court',sub:'Alandur, St. Thomas Mount'},
+{name:'Tambaram Railway Station',sub:'East Tambaram, Chennai'},
+{name:'Guindy',sub:'Chennai, Tamil Nadu'}
+];
+places.forEach(function(p){
+var d=document.createElement('div');
+d.className='recent';
+d.innerHTML='🕐 <b style="display:inline">'+p.name+'</b><br><span>'+p.sub+'</span>';
+d.onclick=function(){openSearch();drop.value=p.name;searchPlace(drop,dropList,false);};
+recents.appendChild(d);
+});
 function cleanName(p){
 var parts=p.display_name.split(',').map(function(s){return s.trim();})
 .filter(function(s){return s && !/^Ward/i.test(s) && !/[\u0B80-\u0BFF]/.test(s);});
-return parts.slice(0,2).join(', ');
+return parts.slice(0,3).join(', ');
 }
-function useLocation(){
-pickup.value='Locating...';
+function openSearch(){
+home.style.display='none';
+fareSheet.style.display='none';
+searchBox.style.display='block';
+setTimeout(function(){drop.focus();},100);
+}
 navigator.geolocation.getCurrentPosition(async function(pos){
-var lat=pos.coords.latitude, lon=pos.coords.longitude;
+var lat=pos.coords.latitude,lon=pos.coords.longitude;
 from={lat:lat,lon:lon};
-if(marker)map.removeLayer(marker);
 marker=L.marker([lat,lon]).addTo(map);
 map.setView([lat,lon],15);
 try{
 var r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat=${lat}&lon=${lon}`);
 var d=await r.json();
 pickup.value=cleanName(d);
-}catch(e){pickup.value='Current location';}
-if(from&&to)route();
-},function(){
-pickup.value='';
-alert('Location permission denied. Please allow location access.');
-});
-}
-function suggest(input,list,isPickup){
-clearTimeout(timer);
+loc.innerText='🟢 '+cleanName(d);
+}catch(e){loc.innerText='🟢 Current location';pickup.value='Current location';}
+},function(){loc.innerText='🟢 Select pickup location';});
+function searchPlace(input,list,isPickup){
 if(input.value.length<3){list.innerHTML='';return;}
-timer=setTimeout(async function(){
 list.innerHTML='<div>Searching...</div>';
-var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1&accept-language=en&q='+encodeURIComponent(input.value+', Chennai, Tamil Nadu'));
-var d=await r.json();
+fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=en&q='+encodeURIComponent(input.value+', Chennai, Tamil Nadu'))
+.then(function(r){return r.json();})
+.then(function(d){
 list.innerHTML='';
 if(!d.length){list.innerHTML='<div>No results found</div>';return;}
 d.forEach(function(p){
 var name=cleanName(p);
+var parts=name.split(',');
 var div=document.createElement('div');
-div.innerText='📍 '+name;
+div.innerHTML='<b>📍 '+parts[0]+'</b><span>'+parts.slice(1).join(',')+'</span>';
 div.onclick=function(){
 input.value=name;
 list.innerHTML='';
@@ -84,24 +121,30 @@ if(from&&to)route();
 };
 list.appendChild(div);
 });
-},500);
+});
+}
+function suggest(input,list,isPickup){
+clearTimeout(timer);
+timer=setTimeout(function(){searchPlace(input,list,isPickup);},500);
 }
 pickup.oninput=function(){from=null;suggest(pickup,pickupList,true);};
 drop.oninput=function(){to=null;suggest(drop,dropList,false);};
 async function route(){
-fare.innerText='Finding route...';
-book.style.display='none';
-driver.style.display='none';
+searchBox.style.display='none';
+fareSheet.style.display='block';
+eta.innerText='Finding route...';
+price.innerText='';
 var r=await fetch(`https://router.project-osrm.org/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}?overview=full&geometries=geojson`);
-var d=await r.json(), rt=d.routes[0];
+var d=await r.json(),rt=d.routes[0];
 if(line)map.removeLayer(line);
-line=L.geoJSON(rt.geometry,{style:{color:'blue',weight:5}}).addTo(map);
-map.fitBounds(line.getBounds(),{paddingTopLeft:[0,320]});
-var km=(rt.distance/1000).toFixed(1);
-var price=Math.max(30,Math.round(km*9));
-fare.innerText=`🏍️ ${km} km • ${Math.round(km/25*60)} mins • ₹${price}`;
-book.innerText=`Book Bike 🏍️ ₹${price}`;
-book.style.display='block';
+line=L.geoJSON(rt.geometry,{style:{color:'#111',weight:5}}).addTo(map);
+map.fitBounds(line.getBounds(),{paddingTopLeft:[30,80],paddingBottomRight:[30,320]});
+var km=rt.distance/1000;
+var mins=Math.round(km/25*60);
+var fare=Math.max(30,Math.round(km*9));
+var dropTime=new Date(Date.now()+mins*60000).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+eta.innerText='2 mins away • Drop '+dropTime+' • 👤 1';
+price.innerText='₹'+fare;
 }
 function bookRide(){
 book.style.display='none';
@@ -109,7 +152,7 @@ driver.style.display='block';
 driver.innerHTML='Finding your driver...';
 setTimeout(function(){
 var otp=Math.floor(1000+Math.random()*9000);
-driver.innerHTML=`✅ <b>Driver assigned</b><br>👤 Karthik • ⭐ 4.8<br>🏍️ Honda Shine<br><b>TN 09 AB 1234</b><br>🔑 OTP: <b>${otp}</b><br>⏱️ Arriving in 4 mins`;
+driver.innerHTML='✅ <b>Driver assigned</b><br>👤 Karthik • ⭐ 4.8<br>🏍️ Honda Shine • <b>TN 09 AB 1234</b><br>🔑 OTP: <b>'+otp+'</b><br>⏱️ Arriving in 2 mins';
 },3000);
 }
 </script>

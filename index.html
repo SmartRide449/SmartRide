@@ -21,11 +21,25 @@ body{margin:0}
 .recent b{display:block}
 .recent span,.small{color:#666;font-size:14px}
 .trust{display:flex;justify-content:space-between;text-align:center;margin:16px 0;font-size:13px;font-weight:bold}
-input{width:100%;padding:14px;margin:6px 0;border:1px solid #ddd;border-radius:14px;font-size:16px}
-.list div{padding:13px 4px;border-bottom:1px dashed #ddd}
-.list b{display:block}
-.list span{color:#666;font-size:14px}
-#fareSheet{display:none}
+#searchBox{display:none;position:fixed;inset:0;z-index:1001;background:#121212;color:#fff;padding:22px 18px;overflow:auto}
+#searchBox h1{font-size:24px;margin:0 0 22px}
+.back{font-size:28px;margin-right:18px}
+.pills{display:flex;gap:12px;margin-bottom:20px}
+.pill{background:#262626;border-radius:30px;padding:12px 18px;font-weight:bold}
+.routeBox{border:1.5px solid #ddd;border-radius:18px;padding:6px 16px;display:flex;gap:14px;align-items:center}
+.dots{text-align:center;line-height:1.1;font-size:18px}
+.routeBox input{flex:1;background:transparent;border:0;color:#fff;padding:16px 0;font-size:17px;outline:none;width:100%}
+.routeBox input::placeholder{color:#aaa}
+.divider{border-top:1px solid #444}
+.saved{display:flex;justify-content:space-between;padding:22px 2px;font-weight:bold;border-bottom:1px solid #2a2a2a}
+.place{display:flex;gap:14px;align-items:center;padding:18px 2px;border-bottom:1px solid #2a2a2a}
+.dist{width:48px;text-align:center;color:#ccc;font-size:14px}
+.placeText{flex:1;min-width:0}
+.placeText b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+.placeText span{color:#aaa;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.star{font-size:22px}
+.extra{padding:20px 2px;font-size:17px;border-bottom:1px solid #2a2a2a}
+#fareSheet,#driverSheet{display:none}
 .bikeCard{border:2px solid #234;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center}
 .bikeCard h3{margin:0 0 4px}
 .bikeCard p{margin:2px 0;color:#555}
@@ -33,14 +47,48 @@ input{width:100%;padding:14px;margin:6px 0;border:1px solid #ddd;border-radius:1
 .old{text-decoration:line-through;color:#888;font-size:15px}
 .row{display:flex;justify-content:space-between;padding:14px 2px;border-bottom:1px solid #eee;font-weight:bold}
 #book{width:100%;padding:16px;background:#ffcf00;border:0;border-radius:30px;font-size:18px;font-weight:bold;margin-top:14px}
-#driver{display:none;background:#eaffea;border:2px solid #22aa55;border-radius:16px;padding:14px;margin-top:12px;text-align:center;line-height:1.7}
 .nav{display:flex;justify-content:space-around;border-top:1px solid #eee;padding:10px 0 4px;margin-top:14px;font-size:13px;text-align:center;color:#555}
-.nav b{color:#000}
+#arrive{font-size:22px;font-weight:900}
+.progress{height:6px;background:#eee;border-radius:10px;margin:12px 0;overflow:hidden}
+#bar{height:100%;width:0;background:#22aa55}
+.driverTop{display:flex;gap:14px;align-items:center;margin-top:8px}
+.avatar{width:64px;height:64px;border-radius:50%;background:#ffcf00;display:flex;align-items:center;justify-content:center;font-size:34px}
+.plate{margin-left:auto;text-align:right}
+.plate b{font-size:20px;background:#111;color:#fff;padding:6px 10px;border-radius:8px}
+.otp{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.otp span{width:46px;height:52px;border:2px solid #ddd;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900}
+.actions{display:flex;gap:10px}
+.actions button{flex:1;padding:14px;border:0;border-radius:30px;font-weight:bold;font-size:15px}
+.call{background:#111;color:#fff}
+.msg{background:#f0f0f0}
+#cancel{width:100%;padding:14px;background:#fff;color:#d00;border:1px solid #f0caca;border-radius:30px;font-weight:bold;margin-top:10px}
+.bikeIcon{font-size:34px;text-align:center}
 </style>
 </head>
 <body>
 <div id="loc">🟢 Locating...</div>
 <div id="map"></div>
+
+<div id="searchBox">
+<h1><span class="back" onclick="closeSearch()">←</span> Plan your ride</h1>
+<div class="pills"><div class="pill">🕐 Pickup now ⌄</div><div class="pill">👤 For me ⌄</div></div>
+<div class="routeBox">
+<div class="dots">○<br>│<br>■</div>
+<div style="flex:1">
+<input id="pickup" placeholder="Pickup location" autocomplete="off">
+<div class="divider"></div>
+<input id="drop" placeholder="Where to?" autocomplete="off">
+</div>
+<div style="font-size:28px">＋</div>
+</div>
+<div id="pickupList"></div>
+<div id="dropList"></div>
+<div class="saved"><span>🏠 Add Home</span><span>💼 Add Work</span><span>☆ Saved places</span></div>
+<div id="suggestions"></div>
+<div class="extra">🌐&nbsp;&nbsp; Search in a different city</div>
+<div class="extra" onclick="closeSearch()">◎&nbsp;&nbsp; Set location on map</div>
+</div>
+
 <div id="sheet">
 <div id="home">
 <div class="logo">Smart<span>Ride</span> 🏍️</div>
@@ -55,14 +103,6 @@ input{width:100%;padding:14px;margin:6px 0;border:1px solid #ddd;border-radius:1
 <div class="trust"><div>✅<br>Verified<br>drivers</div><div>📍<br>Live<br>tracking</div><div>🛡️<br>SOS<br>safety</div><div>💵<br>Cash /<br>UPI</div></div>
 </div>
 
-<div id="searchBox" style="display:none">
-<div class="logo">Plan your ride</div>
-<input id="pickup" placeholder="🟢 Pickup location" autocomplete="off">
-<div id="pickupList" class="list"></div>
-<input id="drop" placeholder="🔴 Where do you want to go?" autocomplete="off">
-<div id="dropList" class="list"></div>
-</div>
-
 <div id="fareSheet">
 <div class="logo">Choose a ride</div>
 <div class="bikeCard" style="margin-top:12px">
@@ -70,123 +110,4 @@ input{width:100%;padding:14px;margin:6px 0;border:1px solid #ddd;border-radius:1
 <div class="price" id="price"></div>
 </div>
 <div class="row"><span>💵 Cash</span><span>›</span></div>
-<div class="row" onclick="applyCoupon()"><span>🎟️ FIRST20</span><span id="coupon">Apply</span></div>
-<button id="book" onclick="bookRide()">Book Now</button>
-<div id="driver"></div>
-</div>
-
-<div class="nav"><div><b>🏠<br>Home</b></div><div>🧾<br>Rides</div><div>👤<br>Account</div></div>
-</div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-var map=L.map('map',{zoomControl:false}).setView([13.0827,80.2707],13);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-var line,marker,from=null,to=null,timer,fare=0,couponUsed=false;
-var places=[
-{name:'Kathipara Bridge',sub:'Guindy, Chennai'},
-{name:'Alandur Court',sub:'Alandur, St. Thomas Mount'},
-{name:'Tambaram Railway Station',sub:'East Tambaram, Chennai'}
-];
-places.forEach(function(p){
-var d=document.createElement('div');
-d.className='recent';
-d.innerHTML='🕐 <b style="display:inline">'+p.name+'</b><br><span>'+p.sub+'</span>';
-d.onclick=function(){quickPlace(p.name);};
-recents.appendChild(d);
-});
-function cleanName(p){
-var parts=p.display_name.split(',').map(function(s){return s.trim();})
-.filter(function(s){return s && !/^Ward/i.test(s) && !/[\u0B80-\u0BFF]/.test(s);});
-return parts.slice(0,3).join(', ');
-}
-function openSearch(){
-home.style.display='none';
-fareSheet.style.display='none';
-searchBox.style.display='block';
-setTimeout(function(){drop.focus();},100);
-}
-function quickPlace(name){
-openSearch();
-drop.value=name;
-searchPlace(drop,dropList,false);
-}
-navigator.geolocation.getCurrentPosition(async function(pos){
-var lat=pos.coords.latitude,lon=pos.coords.longitude;
-from={lat:lat,lon:lon};
-marker=L.marker([lat,lon]).addTo(map);
-map.setView([lat,lon],15);
-try{
-var r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat=${lat}&lon=${lon}`);
-var d=await r.json();
-pickup.value=cleanName(d);
-loc.innerText='🟢 '+cleanName(d);
-}catch(e){loc.innerText='🟢 Current location';pickup.value='Current location';}
-},function(){loc.innerText='🟢 Select pickup location';});
-function searchPlace(input,list,isPickup){
-if(input.value.length<3){list.innerHTML='';return;}
-list.innerHTML='<div>Searching...</div>';
-fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=en&q='+encodeURIComponent(input.value+', Chennai, Tamil Nadu'))
-.then(function(r){return r.json();})
-.then(function(d){
-list.innerHTML='';
-if(!d.length){list.innerHTML='<div>No results found</div>';return;}
-d.forEach(function(p){
-var name=cleanName(p);
-var parts=name.split(',');
-var div=document.createElement('div');
-div.innerHTML='<b>📍 '+parts[0]+'</b><span>'+parts.slice(1).join(',')+'</span>';
-div.onclick=function(){
-input.value=name;
-list.innerHTML='';
-if(isPickup)from=p;else to=p;
-if(from&&to)route();
-};
-list.appendChild(div);
-});
-});
-}
-function suggest(input,list,isPickup){
-clearTimeout(timer);
-timer=setTimeout(function(){searchPlace(input,list,isPickup);},500);
-}
-pickup.oninput=function(){from=null;suggest(pickup,pickupList,true);};
-drop.oninput=function(){to=null;suggest(drop,dropList,false);};
-async function route(){
-searchBox.style.display='none';
-fareSheet.style.display='block';
-eta.innerText='Finding route...';
-price.innerText='';
-couponUsed=false;
-coupon.innerText='Apply';
-var r=await fetch(`https://router.project-osrm.org/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}?overview=full&geometries=geojson`);
-var d=await r.json(),rt=d.routes[0];
-if(line)map.removeLayer(line);
-line=L.geoJSON(rt.geometry,{style:{color:'#111',weight:5}}).addTo(map);
-map.fitBounds(line.getBounds(),{paddingTopLeft:[30,80],paddingBottomRight:[30,340]});
-var km=rt.distance/1000;
-var mins=Math.round(km/25*60);
-fare=Math.max(30,Math.round(km*9));
-var dropTime=new Date(Date.now()+mins*60000).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
-eta.innerText='2 mins away • Drop '+dropTime+' • 👤 1';
-price.innerText='₹'+fare;
-}
-function applyCoupon(){
-if(couponUsed||!fare)return;
-couponUsed=true;
-var discounted=Math.round(fare*0.8);
-price.innerHTML='<span class="old">₹'+fare+'</span> ₹'+discounted;
-coupon.innerText='Applied ✅';
-}
-function bookRide(){
-book.style.display='none';
-driver.style.display='block';
-driver.innerHTML='Finding your driver...';
-setTimeout(function(){
-var otp=Math.floor(1000+Math.random()*9000);
-driver.innerHTML='✅ <b>Driver assigned</b><br>👤 Karthik • ⭐ 4.8<br>🏍️ Honda Shine • <b>TN 09 AB 1234</b><br>🔑 OTP: <b>'+otp+'</b><br>⏱️ Arriving in 2 mins';
-},3000);
-}
-</script>
-</body>
-</html>
+<div class="row

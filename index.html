@@ -2,29 +2,36 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartRide</title>
+<title>SmartRide Bike</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 body{margin:0;font-family:sans-serif}
 #map{height:100vh}
 #box{position:fixed;top:10px;left:10px;right:10px;z-index:999;background:#fff;padding:12px;border-radius:16px;box-shadow:0 2px 12px #0003}
 input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
-button{width:100%;padding:13px;background:#111;color:#fff;border:0;border-radius:10px;font-size:16px;font-weight:bold}
-#fare{font-weight:bold;margin-top:8px;text-align:center}
+button{width:100%;padding:13px;background:#111;color:#fff;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:6px}
+#bike{background:#fff7cc;border:2px solid #ffcc00;border-radius:12px;padding:10px;margin:8px 0;font-weight:bold}
+#fare{font-weight:bold;margin-top:8px;text-align:center;font-size:18px}
+#book{display:none;background:#ffcc00;color:#000}
+#driver{display:none;background:#eaffea;border:2px solid #22aa55;border-radius:12px;padding:12px;margin-top:10px;text-align:center;font-size:17px;line-height:1.6}
 </style>
 </head>
 <body>
 <div id="box">
-<b>🚕 SmartRide</b>
+<b>🏍️ SmartRide Bike</b>
 <input id="pickup" placeholder="Pickup place, eg: Tambaram">
 <input id="drop" placeholder="Drop place, eg: Guindy">
+<div id="bike">🏍️ Bike &nbsp;•&nbsp; ₹20 + ₹9/km</div>
 <button onclick="route()">Route Paaru</button>
 <div id="fare"></div>
+<button id="book" onclick="bookRide()">Book Bike 🏍️</button>
+<div id="driver"></div>
 </div>
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var map=L.map('map').setView([13.0827,80.2707],12);
+var map=L.map('map',{zoomControl:false}).setView([13.0827,80.2707],12);
+L.control.zoom({position:'bottomright'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
 var line;
 async function place(q){
@@ -34,6 +41,8 @@ return d[0];
 }
 async function route(){
 fare.innerText='Searching...';
+book.style.display='none';
+driver.style.display='none';
 var a=await place(pickup.value), b=await place(drop.value);
 if(!a||!b){fare.innerText='Place kedakala da, spelling check pannu';return;}
 var r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`);
@@ -42,8 +51,19 @@ if(line)map.removeLayer(line);
 line=L.geoJSON(rt.geometry,{style:{color:'blue',weight:5}}).addTo(map);
 map.fitBounds(line.getBounds());
 var km=(rt.distance/1000).toFixed(1);
-var price=Math.round(30+km*14);
-fare.innerText=`🏍️ ${km} km • ${Math.round(km/25*60)} mins • ₹${price}`;} km • ${Math.round(rt.duration/60)} mins • Fare ₹${price}`;
+var price=Math.max(30,Math.round(20+km*9));
+fare.innerText=`🏍️ ${km} km • ${Math.round(km/25*60)} mins • ₹${price}`;
+book.innerText=`Book Bike 🏍️ ₹${price}`;
+book.style.display='block';
+}
+function bookRide(){
+book.style.display='none';
+driver.style.display='block';
+driver.innerHTML='🔍 Driver theditu irukom...';
+setTimeout(function(){
+var otp=Math.floor(1000+Math.random()*9000);
+driver.innerHTML=`✅ <b>Driver vandhutaaru!</b><br>👤 Karthik • ⭐ 4.8<br>🏍️ Honda Shine<br><b>TN 09 AB 1234</b><br>🔑 OTP: <b>${otp}</b><br>⏱️ 4 mins-la varuvaaru`;
+},3000);
 }
 </script>
 </body>

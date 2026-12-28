@@ -7,20 +7,44 @@
 <style>
 body{margin:0;font-family:sans-serif}
 #map{height:100vh}
-#title{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;background:#111;color:#fff;padding:10px 22px;border-radius:25px;font-weight:bold}
+#box{position:fixed;top:10px;left:10px;right:10px;z-index:999;background:#fff;padding:12px;border-radius:16px;box-shadow:0 2px 12px #0003}
+input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
+button{width:100%;padding:13px;background:#111;color:#fff;border:0;border-radius:10px;font-size:16px;font-weight:bold}
+#fare{font-weight:bold;margin-top:8px;text-align:center}
 </style>
 </head>
 <body>
-<div id="title">🚕 SmartRide</div>
+<div id="box">
+<b>🚕 SmartRide</b>
+<input id="pickup" placeholder="Pickup place, eg: Tambaram">
+<input id="drop" placeholder="Drop place, eg: Guindy">
+<button onclick="route()">Route Paaru</button>
+<div id="fare"></div>
+</div>
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var map=L.map('map').setView([13.0827,80.2707],13);
+var map=L.map('map').setView([13.0827,80.2707],12);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-map.locate({setView:true,maxZoom:16});
-map.on('locationfound',function(e){
-L.marker(e.latlng).addTo(map).bindPopup('Nee inga iruka 📍').openPopup();
-});
+var line;
+async function place(q){
+var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+', Chennai'));
+var d=await r.json();
+return d[0];
+}
+async function route(){
+fare.innerText='Searching...';
+var a=await place(pickup.value), b=await place(drop.value);
+if(!a||!b){fare.innerText='Place kedakala da, spelling check pannu';return;}
+var r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`);
+var d=await r.json(), rt=d.routes[0];
+if(line)map.removeLayer(line);
+line=L.geoJSON(rt.geometry,{style:{color:'blue',weight:5}}).addTo(map);
+map.fitBounds(line.getBounds());
+var km=(rt.distance/1000).toFixed(1);
+var price=Math.round(30+km*14);
+fare.innerText=`${km} km • ${Math.round(rt.duration/60)} mins • Fare ₹${price}`;
+}
 </script>
 </body>
 </html>

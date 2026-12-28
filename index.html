@@ -7,32 +7,34 @@
 .pin{position:fixed;top:34%;left:48%;font-size:44px}
 #sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:18px;box-shadow:0 -4px 20px #0003;max-height:82vh;overflow:auto}
 .logo{font-size:26px;font-weight:900}.logo span{color:#f5b800}
-.search{border:2px solid #eee;border-radius:30px;padding:15px;font-size:18px;font-weight:bold;margin:12px 0}
-.offer{background:linear-gradient(90deg,#ffcf00,#ffe680);border-radius:18px;padding:16px}
-.chips{display:flex;gap:10px;margin-top:14px}.chip{flex:1;background:#f4f7fb;border-radius:14px;padding:12px;font-weight:bold;text-align:center}
+.search{border:2px solid #eee;border-radius:30px;padding:15px;font-size:18px;font-weight:bold;margin:12px 0;cursor:pointer}
+.offer{background:linear-gradient(90deg,#ffcf00,#ffe680);border-radius:18px;padding:16px;cursor:pointer}
+.chips{display:flex;gap:10px;margin-top:14px}.chip{flex:1;background:#f4f7fb;border-radius:14px;padding:12px;font-weight:bold;text-align:center;cursor:pointer}
 .small{color:#666;font-size:14px}
 #searchBox{display:none;position:fixed;inset:0;z-index:9;background:#121212;color:#fff;padding:22px 18px;overflow:auto}
 input{width:100%;background:#262626;border:0;color:#fff;border-radius:14px;padding:16px;font-size:17px;margin:8px 0;outline:none}
-.place{padding:16px 2px;border-bottom:1px solid #2a2a2a}.place b{display:block}.place span{color:#aaa;font-size:14px}
+.place{padding:16px 2px;border-bottom:1px solid #2a2a2a;cursor:pointer}.place b{display:block}.place span{color:#aaa;font-size:14px}
 #fare,#driver,#trip,#done{display:none}
-.card{border:2px solid #eee;border-radius:16px;padding:14px;display:flex;justify-content:space-between;margin-top:10px;align-items:center}
+.card{border:2px solid #eee;border-radius:16px;padding:14px;display:flex;justify-content:space-between;margin-top:10px;align-items:center;cursor:pointer}
 .card.sel{border-color:#111;background:#fffbe6}.price{font-size:20px;font-weight:bold}
 .row{display:flex;justify-content:space-between;padding:14px 2px;border-bottom:1px solid #eee;font-weight:bold}
-.btn{width:100%;padding:16px;background:#ffcf00;border:0;border-radius:30px;font-size:18px;font-weight:bold;margin-top:14px}
+.btn{width:100%;padding:16px;background:#ffcf00;border:0;border-radius:30px;font-size:18px;font-weight:bold;margin-top:14px;cursor:pointer}
 .head{font-size:22px;font-weight:900}.barBox{height:6px;background:#eee;border-radius:10px;margin:12px 0}
 #bar,#tbar{height:100%;width:0;background:#22aa55;border-radius:10px}
 .otp{display:flex;gap:8px;justify-content:center;margin:14px}
 .otp span{width:46px;height:52px;border:2px solid #ddd;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900}
-.acts{display:flex;gap:10px}.acts button{flex:1;padding:14px;border:0;border-radius:30px;font-weight:bold}
+.acts{display:flex;gap:10px}.acts button{flex:1;padding:14px;border:0;border-radius:30px;font-weight:bold;cursor:pointer}
 .dark{background:#111;color:#fff}.grey{background:#f0f0f0}
 .driver{display:flex;gap:14px;align-items:center;background:#f8f9fb;border-radius:20px;padding:14px;margin-top:10px}
 .plate{margin-left:auto;background:#fff;border:3px solid #111;border-radius:10px;padding:7px;font-weight:900;white-space:nowrap}
-.stars{font-size:42px;text-align:center;letter-spacing:8px}.stars span{color:#ddd}.stars span.on{color:#f5b800}
+.stars{font-size:42px;text-align:center;letter-spacing:8px}.stars span{color:#ddd;cursor:pointer}.stars span.on{color:#f5b800}
 .nav{display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:16px;padding-top:12px;text-align:center;font-size:13px}
+.nav div{cursor:pointer}
+@media(min-width:700px){#sheet{left:50%;right:auto;transform:translateX(-50%);width:480px;border-radius:24px;bottom:20px}}
 </style></head><body>
 <div id="map"></div><div class="pin">📍</div>
 <div id="searchBox">
-<h2><span onclick="closeS()">←</span> Plan your ride</h2>
+<h2><span onclick="closeS()" style="cursor:pointer">←</span> Plan your ride</h2>
 <input id="pickup" placeholder="○ Pickup location">
 <input id="drop" placeholder="■ Where to?">
 <div class="place" onclick="useCurrent()"><b>◎ Use current location</b><span id="cur">Tap pannu</span></div>
@@ -52,7 +54,7 @@ input{width:100%;background:#262626;border:0;color:#fff;border-radius:14px;paddi
 <div class="nav"><div><b>🏠<br>Home</b></div><div onclick="showRides()">🧾<br>Rides</div><div onclick="wallet()">👛<br>Wallet</div><div onclick="account()">👤<br>Account</div></div>
 </div>
 <div id="fare"><div class="logo">Choose a ride</div><p class="small" id="routeLine"></p><div id="options"></div>
-<div class="row" onclick="coupon()"><span>🎟️ FIRST20</span><span id="coup">Apply</span></div>
+<div class="row" onclick="coupon()" style="cursor:pointer"><span>🎟️ FIRST20</span><span id="coup">Apply</span></div>
 <button class="btn" id="bookBtn" onclick="book()">Book Bike</button></div>
 <div id="driver"><div class="head" id="arrive">Finding driver...</div><div class="barBox"><div id="bar"></div></div>
 <div id="dinfo" style="display:none">
@@ -91,8 +93,7 @@ navigator.geolocation.getCurrentPosition(function(p){
 from={name:'Current location',lat:p.coords.latitude,lon:p.coords.longitude};
 $('pickup').value='Current location';$('cur').innerText='✅ Current location set';
 if(to)route()},function(){$('cur').innerText='Permission kodu, illana pickup type pannu'})}
-function km(a,b){var x=(b.lat-a.lat)*111,y=(b.lon-a.lon)*108;
-return Math.sqrt(x*x+y*y)}
+function km(a,b){var x=(b.lat-a.lat)*111,y=(b.lon-a.lon)*108;return Math.sqrt(x*x+y*y)}
 function showList(q){q=q.toLowerCase();$('list').innerHTML='';
 places.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1}).slice(0,10)
 .forEach(function(p){var d=document.createElement('div');d.className='place';

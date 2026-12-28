@@ -5,7 +5,6 @@
 <style>
 *{box-sizing:border-box;font-family:sans-serif}body{margin:0}
 #map{height:100vh;background:#ddd}
-#loc{position:fixed;top:12px;left:12px;right:12px;z-index:998;background:#fff;border-radius:30px;padding:12px 16px;font-weight:bold;box-shadow:0 2px 10px #0003;white-space:nowrap;overflow:hidden}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:999;background:#fff;border-radius:24px 24px 0 0;padding:18px;box-shadow:0 -4px 20px #0003;max-height:80vh;overflow:auto}
 .logo{font-size:24px;font-weight:900}.logo span{color:#f5b800}
 .search{border:2px solid #eee;border-radius:30px;padding:15px;font-size:18px;font-weight:bold;margin:12px 0}
@@ -57,16 +56,17 @@
 .nav{display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:16px;padding-top:12px;text-align:center;font-size:13px;color:#555}
 .nav b{color:#111}
 </style></head><body>
-<div id="loc">🟢 Locating...</div><div id="map"></div>
+<div id="map"></div>
 
 <div id="searchBox">
 <h2><span onclick="closeS()">←</span>&nbsp; Plan your ride</h2>
 <span class="pill" id="timePill" onclick="pickTime()">🕐 Pickup now ⌄</span><span class="pill" id="whoPill" onclick="pickWho()">👤 For me ⌄</span>
 <div class="routeBox">
-<input id="pickup" placeholder="○ Pickup location">
+<input id="pickup" placeholder="○ Pickup location manual-a type pannu">
 <hr>
 <input id="drop" placeholder="■ Where to? Area / Metro station">
 </div>
+<div class="place" onclick="useCurrent()"><b>◎ Use current location</b><span id="curLine">Tap panna un location pickup aagum</span></div>
 <p><span class="pill" onclick="voice()">🎤 Pesu, naan type pandren</span></p>
 <div id="plist"></div><div id="dlist"></div>
 <div class="savedRow">
@@ -141,70 +141,8 @@
 <p class="small" style="text-align:center">Share this OTP with your driver</p>
 <div class="otp" id="otp"></div>
 <div class="acts"><button class="dark" onclick="callDriver()">📞 Call</button><button class="grey" onclick="openChat()">💬 Message</button></div>
-<button class="btn" id="startBtn" style="display:none;background:#22aa55;color:#fff" onclick="startTrip()">✅ OTP verified • Start trip</button>
-<button id="cancel" onclick="cancelRide()">Cancel ride</button>
-</div></div>
-
-<div id="trip">
-<div class="head">On trip 🏍️</div>
-<div class="barBox"><div id="tbar"></div></div>
-<div class="driverCard">
-<img src="https://randomuser.me/api/portraits/men/32.jpg" style="width:56px;height:56px">
-<div><b>Karthik</b><br><span class="small">⭐ 4.8 • <span id="vehLine2">Honda Shine</span></span></div>
-<div class="plateBox"><div class="plate" style="font-size:16px"><small>IND</small> TN 09 AB 1234</div></div>
-</div>
-<div class="row"><span>📍 Drop</span><span id="tdrop"></span></div>
-<div class="row"><span>⏱️ Reaching in</span><span id="teta"></span></div>
-<div class="acts" style="margin-top:14px"><button class="grey" onclick="share()">🔗 Share trip</button><button class="dark" onclick="alert('SOS sent')">🛡️ SOS</button></div>
-</div>
-
-<div id="done">
-<div class="head" style="text-align:center">Trip completed ✅</div>
-<h1 style="text-align:center" id="total"></h1>
-<div id="bill"></div>
-<div id="pay"><button class="btn" onclick="openScan()">📷 Pay with UPI • Scan QR</button><button class="btn grey" onclick="payNow('Cash')">Paid in Cash</button></div>
-<div id="rate" style="display:none">
-<div class="driverCard"><img src="https://randomuser.me/api/portraits/men/32.jpg" style="width:56px;height:56px">
-<div><b>Karthik</b><br><span class="small">TN 09 AB 1234</span></div></div>
-<p style="text-align:center;font-weight:bold">Rate Karthik</p>
-<div class="stars" id="stars"></div>
-<div id="commentBox">
-<textarea id="comment" placeholder="Comments ezhudhu... Ride epdi irundhuchu?"></textarea>
-<div>
-<span class="cchip" onclick="addComment('Safe driving 👍')">Safe driving 👍</span>
-<span class="cchip" onclick="addComment('On time ⏱️')">On time ⏱️</span>
-<span class="cchip" onclick="addComment('Polite driver 😊')">Polite 😊</span>
-<span class="cchip" onclick="addComment('Clean bike ✨')">Clean bike ✨</span>
-</div>
-<p style="font-weight:bold;margin-bottom:0">Driver-ku tip kodu 💛</p>
-<div id="tips">
-<span class="cchip" onclick="setTip(0,this)">No tip</span>
-<span class="cchip" onclick="setTip(10,this)">₹10</span>
-<span class="cchip" onclick="setTip(20,this)">₹20</span>
-<span class="cchip" onclick="setTip(50,this)">₹50</span>
-</div>
-</div>
-<button class="btn" onclick="finish()">Submit</button>
-</div>
-</div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>
-var $=function(id){return document.getElementById(id)};
-var map=L.map('map',{zoomControl:false}).setView([13.0827,80.2707],13);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{subdomains:'abc'}).addTo(map);
-setTimeout(function(){map.invalidateSize()},500);
-var from=null,to=null,line,dropPin,bike,fareAmt=0,finalAmt=0,used=false,coords=[],mins=0,timer,myRating=0,camStream=null,tip=0;
-var rider='For me',when='Pickup now',city='Chennai, Tamil Nadu',picking=false;
-var vehicles=[
-{name:'Bike',icon:'🏍️',desc:'Quick Bike rides',mult:1,eta:2,model:'Honda Shine • Black'},
-{name:'Auto',icon:'🛺',desc:'Comfy auto rides',mult:1.6,eta:4,model:'Bajaj RE • Yellow'},
-{name:'Cab',icon:'🚕',desc:'AC car rides',mult:2.8,eta:5,model:'Maruti Swift • White'}];
-var veh=vehicles[0],baseFare=0;
-var hr=new Date().getHours();
-$('greet').innerText=(hr<12?'Good morning ☀️':hr<17?'Good afternoon 🌤️':'Good evening 🌙')+' '+(localStorage.getItem('sr_name')||'');
-var metroData="Wimco Nagar Metro|13.181|80.309;Tiruvottiyur Metro|13.161|80.302;Tiruvottiyur Theradi Metro|13.150|80.297;Kaladipet Metro|13.145|80.293;Tollgate Metro|13.138|80.290;New Washermanpet Metro|13.129|80.287;Tondiarpet Metro|13.126|80.281;Sir Theagaraya College Metro|13.115|80.286;Washermanpet Metro|13.107|80.287;Mannadi Metro|13.095|80.289;High Court Metro|13.088|80.286;Chennai Central Metro|13.082|80.275;Government Estate Metro|13.071|80.275;LIC Metro|13.065|80.269;Thousand Lights Metro|13.060|80.262;AG-DMS Metro|13.046|80.255;Teynampet Metro|13.040|80.248;Nandanam Metro|13.031|80.241;Saidapet Metro|13.024|80.230;Little Mount Metro|13.014|80.222;Guindy Metro|13.009|80.213;Alandur Metro|13.004|80.201;Nanganallur Road Metro|13.001|80.190;Meenambakkam Metro|13.000|80.178;Chennai Airport Metro|13.000|80.166;Egmore Metro|13.078|80.261;Nehru Park Metro|13.078|80.252;Kilpauk Metro|13.078|80.242;Pachaiyappas College Metro|13.078|80.233;Shenoy Nagar Metro|13.078|80.224;Anna Nagar East Metro|13.085|80.218;Anna Nagar Tower Metro|13.087|80.209;Thirumangalam Metro|13.086|80.200;Koyambedu Metro|13.073|80.195;CMBT Metro|13.070|80.205;Arumbakkam Metro|13.061|80.211;Vadapalani Metro|13.052|80.212;Ashok Nagar Metro|13.038|80.211;Ekkattuthangal Metro|13.020|80.206;St Thomas Mount Metro|13.004|80.200;Tambaram Railway Station|12.925|80.117;Chennai Egmore Railway Station|13.079|80.262;Koyambedu Bus Stand CMBT|13.069|80.204;Kilambakkam Bus Stand|12.879|80.078;Chennai International Airport|13.060|80.169;Phoenix Marketcity Velachery|12.991|80.217;Marina Beach|13.050|80.282;T Nagar|13.042|80.234;Velachery|12.978|80.221;Adyar|13.001|80.257;Porur|13.038|80.156;Sholinganallur|12.901|80.228;Perungudi|12.965|80.246;Thiruvanmiyur|12.983|80.259;Mylapore|13.034|80.268;Kodambakkam|13.051|80.222;Ambattur|13.114|80.154;Avadi|13.114|80.101;Madhavaram|13.149|80.232;Perambur|13.110|80.239;Royapuram|13.106|80.295;Chromepet|12.951|80.146;Pallavaram|12.967|80.150;Medavakkam|12.922|80.192;Siruseri IT Park|12.835|80.220;OMR Thoraipakkam|12.941|80.238";
+<button class="btn" id="start
+  var metroData="Wimco Nagar Metro|13.181|80.309;Tiruvottiyur Metro|13.161|80.302;Tiruvottiyur Theradi Metro|13.150|80.297;Kaladipet Metro|13.145|80.293;Tollgate Metro|13.138|80.290;New Washermanpet Metro|13.129|80.287;Tondiarpet Metro|13.126|80.281;Sir Theagaraya College Metro|13.115|80.286;Washermanpet Metro|13.107|80.287;Mannadi Metro|13.095|80.289;High Court Metro|13.088|80.286;Chennai Central Metro|13.082|80.275;Government Estate Metro|13.071|80.275;LIC Metro|13.065|80.269;Thousand Lights Metro|13.060|80.262;AG-DMS Metro|13.046|80.255;Teynampet Metro|13.040|80.248;Nandanam Metro|13.031|80.241;Saidapet Metro|13.024|80.230;Little Mount Metro|13.014|80.222;Guindy Metro|13.009|80.213;Alandur Metro|13.004|80.201;Nanganallur Road Metro|13.001|80.190;Meenambakkam Metro|13.000|80.178;Chennai Airport Metro|13.000|80.166;Egmore Metro|13.078|80.261;Nehru Park Metro|13.078|80.252;Kilpauk Metro|13.078|80.242;Pachaiyappas College Metro|13.078|80.233;Shenoy Nagar Metro|13.078|80.224;Anna Nagar East Metro|13.085|80.218;Anna Nagar Tower Metro|13.087|80.209;Thirumangalam Metro|13.086|80.200;Koyambedu Metro|13.073|80.195;CMBT Metro|13.070|80.205;Arumbakkam Metro|13.061|80.211;Vadapalani Metro|13.052|80.212;Ashok Nagar Metro|13.038|80.211;Ekkattuthangal Metro|13.020|80.206;St Thomas Mount Metro|13.004|80.200;Tambaram Railway Station|12.925|80.117;Chennai Egmore Railway Station|13.079|80.262;Koyambedu Bus Stand CMBT|13.069|80.204;Kilambakkam Bus Stand|12.879|80.078;Chennai International Airport|13.060|80.169;Phoenix Marketcity Velachery|12.991|80.217;Marina Beach|13.050|80.282;T Nagar|13.042|80.234;Velachery|12.978|80.221;Adyar|13.001|80.257;Porur|13.038|80.156;Sholinganallur|12.901|80.228;Perungudi|12.965|80.246;Thiruvanmiyur|12.983|80.259;Mylapore|13.034|80.268;Kodambakkam|13.051|80.222;Ambattur|13.114|80.154;Avadi|13.114|80.101;Madhavaram|13.149|80.232;Perambur|13.110|80.239;Royapuram|13.106|80.295;Chromepet|12.951|80.146;Pallavaram|12.967|80.150;Medavakkam|12.922|80.192;Siruseri IT Park|12.835|80.220;OMR Thoraipakkam|12.941|80.238";
 var localPlaces=metroData.split(';').map(function(s){var a=s.split('|');
 return{name:a[0]+', Chennai',lat:+a[1],lon:+a[2]}});
 var places=[
@@ -218,7 +156,8 @@ return (R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))).toFixed(1)}
 function renderSugg(){$('sugg').innerHTML='';places.forEach(function(p){
 var d=document.createElement('div');d.className='place';
 d.innerHTML='<b>◎ '+(from?km(from,p)+' km ':'')+p.name+' ☆</b><span>'+p.sub+'</span>';
-d.onclick=function(){$('drop').value=p.name;to=p;if(from)route()};
+d.onclick=function(){$('drop').value=p.name;to=p;
+if(from)route();else alert('Munaadi pickup type pannu, illana Use current location tap pannu')};
 $('sugg').appendChild(d)})}
 renderSugg();
 places.slice(0,3).forEach(function(p){var d=document.createElement('div');d.className='recent';
@@ -226,9 +165,19 @@ d.innerHTML='🕐 <b>'+p.name+'</b><br><span class="small">'+p.sub+'</span>';
 d.onclick=function(){quick(p.name)};$('recents').appendChild(d)});
 function clean(p){return p.display_name.split(',').map(function(s){return s.trim()})
 .filter(function(s){return s&&!/^Ward/i.test(s)&&!/[\u0B80-\u0BFF]/.test(s)}).slice(0,3).join(', ')}
-function openS(){$('searchBox').style.display='block';setTimeout(function(){$('drop').focus()},100)}
+function openS(){$('searchBox').style.display='block';setTimeout(function(){$('pickup').focus()},100)}
 function closeS(){$('searchBox').style.display='none'}
 function quick(n){openS();$('drop').value=n;search($('drop'),$('dlist'),false)}
+function useCurrent(){$('curLine').innerText='Location edukuren...';
+navigator.geolocation.getCurrentPosition(async function(pos){
+from={lat:pos.coords.latitude,lon:pos.coords.longitude};
+if(myPin)map.removeLayer(myPin);
+myPin=L.marker([from.lat,from.lon]).addTo(map);map.setView([from.lat,from.lon],15);renderSugg();
+try{var r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat='+from.lat+'&lon='+from.lon);
+var d=await r.json();$('pickup').value=clean(d);$('curLine').innerText='✅ '+clean(d)}
+catch(e){$('pickup').value='Current location';$('curLine').innerText='✅ Current location'}
+if(to)route();else $('drop').focus();
+},function(){$('curLine').innerText='Location permission kodu da, illana manual-a type pannu'},{timeout:8000})}
 function voice(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){alert('Indha phone-la voice search illa da');return}
 var r=new SR();r.lang='en-IN';alert('Pesu da 🎤');r.start();
@@ -268,4 +217,70 @@ function savedPlace(kind){
 var saved=localStorage.getItem('sr_'+kind);
 if(saved){openS();$('drop').value=saved;search($('drop'),$('dlist'),false);return}
 var n=prompt(kind=='home'?'Home address type pannu':'Work address type pannu');
-if(n){localStorage
+if(n){localStorage.setItem('sr_'+kind,n);refreshSaved();alert('Save aayiduchu ✅')}}
+function refreshSaved(){
+$('homeBtn').innerText=localStorage.getItem('sr_home')?'🏠 Home':'🏠 Add Home';
+$('workBtn').innerText=localStorage.getItem('sr_work')?'💼 Work':'💼 Add Work'}
+refreshSaved();
+function showSaved(){
+var h=localStorage.getItem('sr_home'),w=localStorage.getItem('sr_work');
+if(!h&&!w){alert('Innum edhuvum save pannala. Add Home tap pannu');return}
+var c=prompt('1 = Home: '+(h||'illa')+'\n2 = Work: '+(w||'illa')+'\nNumber type pannu');
+if(c=='1'&&h)savedPlace('home');if(c=='2'&&w)savedPlace('work')}
+function otherCity(){var c=prompt('Endha city-la search pannanum?');
+if(c){city=c;$('drop').value='';$('drop').placeholder='■ Where to in '+c+'?';$('drop').focus()}}
+function mapPick(){closeS();picking=true;alert('Map-la drop idatha tap pannu 📍')}
+map.on('click',async function(e){if(!picking)return;picking=false;
+to={lat:e.latlng.lat,lon:e.latlng.lng};
+try{var r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat='+to.lat+'&lon='+to.lon);
+$('drop').value=clean(await r.json())}catch(err){$('drop').value='Map location'}
+if(from)route();else alert('Munaadi pickup select pannu')});
+function payMethod(){var c=prompt('1 = Cash\n2 = UPI\n3 = Wallet (₹'+(+localStorage.getItem('sr_wallet')||0)+')\nNumber type pannu');
+$('payLine').innerText=c=='2'?'📱 UPI':c=='3'?'👛 Wallet':'💵 Cash'}
+  function show(listData,input,list,isPick){list.innerHTML='';
+if(!listData.length){list.innerHTML='<div class="place">No results found</div>';return}
+listData.forEach(function(p){var d=document.createElement('div');d.className='place';
+var icon=p.name.indexOf('Metro')>-1?'🚇':'◎';
+d.innerHTML='<b>'+icon+' '+(from?km(from,p)+' km ':'')+p.name.split(',')[0]+' ☆</b><span>'+p.name+'</span>';
+d.onclick=function(){input.value=p.name;list.innerHTML='';
+if(isPick){from=p;$('drop').focus()}else to=p;
+if(from&&to)route();
+else if(!from)alert('Munaadi pickup type pannu, illana Use current location tap pannu')};
+list.appendChild(d)})}
+function search(input,list,isPick){
+var q=input.value.trim().toLowerCase();
+if(q.length<2){list.innerHTML='';return}
+var local=localPlaces.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1});
+if(q=='metro')local=localPlaces.filter(function(p){return p.name.indexOf('Metro')>-1});
+show(local.slice(0,8),input,list,isPick);
+fetch('https://photon.komoot.io/api/?limit=10&lang=en&lat=13.0827&lon=80.2707&bbox=79.95,12.75,80.40,13.35&q='+encodeURIComponent(input.value+', '+city))
+.then(function(r){return r.json()}).then(function(d){
+var online=d.features.map(function(f){var p=f.properties;
+var parts=[p.name,p.street,p.district,p.city,p.state].filter(Boolean);
+var seen={},uniq=[];
+parts.forEach(function(x){if(!seen[x]){seen[x]=1;uniq.push(x)}});
+return{name:uniq.join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}});
+var all=local.slice(0,5);
+online.forEach(function(p){
+if(!all.some(function(x){return x.name.split(',')[0]==p.name.split(',')[0]}))all.push(p)});
+show(all.slice(0,10),input,list,isPick);
+}).catch(function(){if(!local.length)list.innerHTML='<div class="place">No results found</div>'})}
+function typing(input,list,isPick){clearTimeout(timer);timer=setTimeout(function(){search(input,list,isPick)},400)}
+$('pickup').oninput=function(){from=null;typing(this,$('plist'),true)};
+$('drop').oninput=function(){to=null;typing(this,$('dlist'),false)};
+function renderOptions(){$('options').innerHTML='';
+vehicles.forEach(function(v){var d=document.createElement('div');
+d.className='card'+(v==veh?' sel':'');
+var f=Math.round(baseFare*v.mult);
+if(used)f=Math.round(f*0.8);
+d.innerHTML='<div><h3 style="margin:0">'+v.icon+' '+v.name+'</h3><p class="small" style="margin:3px 0">'+v.desc+'</p><p style="margin:0">'+v.eta+' mins away • '+mins+' mins trip</p></div><div class="price">₹'+f+'</div>';
+d.onclick=function(){veh=v;fareAmt=Math.round(baseFare*v.mult);
+finalAmt=used?Math.round(fareAmt*0.8):fareAmt;
+$('bookBtn').innerText='Book '+v.name;renderOptions()};
+$('options').appendChild(d)})}
+async function route(){closeS();$('homeBox').style.display='none';$('fare').style.display='block';
+$('whoLine').innerText='👤 '+rider+' • 🕐 '+when;
+$('options').innerHTML='<p>Finding route...</p>';used=false;$('coup').innerText='Apply';
+var r=await fetch('https://router.project-osrm.org/route/v1/driving/'+from.lon+','+from.lat+';'+to.lon+','+to.lat+'?overview=full&geometries=geojson');
+var rt=(await r.json()).routes[0];
+coords=rt.geometry.coordinates.map

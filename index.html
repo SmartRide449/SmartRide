@@ -9,20 +9,23 @@ body{margin:0;font-family:sans-serif}
 #map{height:100vh}
 #box{position:fixed;top:10px;left:10px;right:10px;z-index:999;background:#fff;padding:12px;border-radius:16px;box-shadow:0 2px 12px #0003}
 input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
-button{width:100%;padding:13px;background:#111;color:#fff;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:6px}
+.list{background:#fff;border-radius:10px;overflow:hidden}
+.list div{padding:11px;border-bottom:1px solid #eee;font-size:15px}
+.list div:active{background:#fff7cc}
 #bike{background:#fff7cc;border:2px solid #ffcc00;border-radius:12px;padding:10px;margin:8px 0;font-weight:bold}
 #fare{font-weight:bold;margin-top:8px;text-align:center;font-size:18px}
-#book{display:none;background:#ffcc00;color:#000}
+#book{display:none;width:100%;padding:13px;background:#ffcc00;color:#000;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:6px}
 #driver{display:none;background:#eaffea;border:2px solid #22aa55;border-radius:12px;padding:12px;margin-top:10px;text-align:center;font-size:17px;line-height:1.6}
 </style>
 </head>
 <body>
 <div id="box">
 <b>🏍️ SmartRide Bike</b>
-<input id="pickup" placeholder="Pickup place, eg: Tambaram">
-<input id="drop" placeholder="Drop place, eg: Guindy">
+<input id="pickup" placeholder="🟢 Pickup enga?" autocomplete="off">
+<div id="pickupList" class="list"></div>
+<input id="drop" placeholder="🔴 Drop enga?" autocomplete="off">
+<div id="dropList" class="list"></div>
 <div id="bike">🏍️ Bike &nbsp;•&nbsp; ₹20 + ₹9/km</div>
-<button onclick="route()">Route Paaru</button>
 <div id="fare"></div>
 <button id="book" onclick="bookRide()">Book Bike 🏍️</button>
 <div id="driver"></div>
@@ -33,23 +36,42 @@ button{width:100%;padding:13px;background:#111;color:#fff;border:0;border-radius
 var map=L.map('map',{zoomControl:false}).setView([13.0827,80.2707],12);
 L.control.zoom({position:'bottomright'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-var line;
-async function place(q){
-var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+', Chennai'));
+var line, from=null, to=null, timer;
+function suggest(input,list,isPickup){
+clearTimeout(timer);
+if(input.value.length<3){list.innerHTML='';return;}
+timer=setTimeout(async function(){
+list.innerHTML='<div>🔍 Theditu irukom...</div>';
+var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1&q='+encodeURIComponent(input.value+', Chennai, Tamil Nadu'));
 var d=await r.json();
-return d[0];
+list.innerHTML='';
+if(!d.length){list.innerHTML='<div>Area kedakala</div>';return;}
+d.forEach(function(p){
+var parts=p.display_name.split(',');
+var name=parts.slice(0,3).join(',').trim();
+var div=document.createElement('div');
+div.innerText='📍 '+name;
+div.onclick=function(){
+input.value=name;
+list.innerHTML='';
+if(isPickup)from=p;else to=p;
+if(from&&to)route();
+};
+list.appendChild(div);
+});
+},500);
 }
+pickup.oninput=function(){from=null;suggest(pickup,pickupList,true);};
+drop.oninput=function(){to=null;suggest(drop,dropList,false);};
 async function route(){
-fare.innerText='Searching...';
+fare.innerText='Route theditu irukom...';
 book.style.display='none';
 driver.style.display='none';
-var a=await place(pickup.value), b=await place(drop.value);
-if(!a||!b){fare.innerText='Place kedakala da, spelling check pannu';return;}
-var r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`);
+var r=await fetch(`https://router.project-osrm.org/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}?overview=full&geometries=geojson`);
 var d=await r.json(), rt=d.routes[0];
 if(line)map.removeLayer(line);
 line=L.geoJSON(rt.geometry,{style:{color:'blue',weight:5}}).addTo(map);
-map.fitBounds(line.getBounds());
+map.fitBounds(line.getBounds(),{paddingTopLeft:[0,260]});
 var km=(rt.distance/1000).toFixed(1);
 var price=Math.max(30,Math.round(20+km*9));
 fare.innerText=`🏍️ ${km} km • ${Math.round(km/25*60)} mins • ₹${price}`;

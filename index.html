@@ -3,14 +3,11 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SmartRide</title>
-<link rel="preconnect" href="https://tile.openstreetmap.org">
-<link rel="preconnect" href="https://nominatim.openstreetmap.org">
-<link rel="preconnect" href="https://router.project-osrm.org">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0}
-#map{height:100vh}
+#map{height:100vh;background:#e8e8e8}
 #loc{position:fixed;top:14px;left:14px;right:14px;z-index:998;background:#fff;border-radius:30px;padding:12px 16px;box-shadow:0 2px 12px #0003;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:999;background:#fff;border-radius:24px 24px 0 0;padding:18px 18px 8px;box-shadow:0 -4px 20px #0003;max-height:78vh;overflow:auto}
 .logo{font-size:24px;font-weight:900}
@@ -101,4 +98,22 @@ body{margin:0}
 <div id="home">
 <div class="logo">Smart<span>Ride</span> 🏍️</div>
 <div class="search" onclick="openSearch()">🔍 Where do you want to go?</div>
-<div class="offer"><span class="small">Limited period offer</span><h2>Bike rides from ₹30</h2><b>Use code FIRST20 • 20% OFF</b></
+<div class="offer"><span class="small">Limited period offer</span><h2>Bike rides from ₹30</h2><b>Use code FIRST20 • 20% OFF</b></div>
+<div class="chips">
+<div class="chip" onclick="quickPlace('Tambaram Railway Station')">🏠 Home</div>
+<div class="chip" onclick="quickPlace('Guindy')">💼 Work</div>
+<div class="chip" onclick="quickPlace('Chennai Airport')">✈️ Airport</div>
+</div>
+<div id="recents"></div>
+<div class="trust"><div>✅<br>Verified<br>drivers</div><div>📍<br>Live<br>tracking</div><div>🛡️<br>SOS<br>safety</div><div>💵<br>Cash /<br>UPI</div></div>
+</div>
+
+<div id="fareSheet">
+<div class="logo">Choose a ride</div>
+<div class="bikeCard" style="margin-top:12px">
+<div><h3>🏍️ Bike</h3><p>Quick Bike rides</p><p id="eta"></p></div>
+<div class="price" id="price"></div>
+</div>
+<div class="row"><span>💵 Cash</span><span>›</span></div>
+<div class="row" onclick="applyCoupon()"><span>🎟️ FIRST20</span><span id="coupon">Apply</span></div>
+<button class="bigBtn

@@ -1,127 +1,170 @@
 <!DOCTYPE html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SmartRide</title>
+<meta name="theme-color" content="#ffcf00"><title>SmartRide</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#e8eef2}
-#map{width:100%;height:100vh;border:0}
-#sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:18px;box-shadow:0 -4px 20px #0003;max-height:82vh;overflow:auto}
+#map{height:100vh;z-index:0}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:500;background:#fff;border-radius:24px 24px 0 0;padding:18px;box-shadow:0 -4px 20px #0003;max-height:82vh;overflow:auto}
+body.dark #sheet{background:#161616;color:#fff}body.dark .card,body.dark .chip,body.dark .driver{background:#262626;color:#fff;border-color:#333}
+body.dark .row{border-color:#333}body.dark .small{color:#bbb}
 .logo{font-size:26px;font-weight:900}.logo span{color:#f5b800}
+.topBtns{float:right}.topBtns button{border:0;background:#f0f0f0;border-radius:20px;padding:8px 12px;font-weight:bold;cursor:pointer}
 .search{border:2px solid #eee;border-radius:30px;padding:15px;font-size:18px;font-weight:bold;margin:12px 0;cursor:pointer}
-.offer{background:linear-gradient(90deg,#ffcf00,#ffe680);border-radius:18px;padding:16px;cursor:pointer}
+.offer{background:linear-gradient(90deg,#ffcf00,#ffe680);color:#111;border-radius:18px;padding:16px;cursor:pointer}
 .chips{display:flex;gap:10px;margin-top:14px}.chip{flex:1;background:#f4f7fb;border-radius:14px;padding:12px;font-weight:bold;text-align:center;cursor:pointer}
 .small{color:#666;font-size:14px}
-#searchBox{display:none;position:fixed;inset:0;z-index:9;background:#121212;color:#fff;padding:22px 18px;overflow:auto}
+#searchBox,#chatBox,#qrBox{display:none;position:fixed;inset:0;z-index:999;background:#121212;color:#fff;padding:22px 18px;overflow:auto}
 input{width:100%;background:#262626;border:0;color:#fff;border-radius:14px;padding:16px;font-size:17px;margin:8px 0;outline:none}
 .place{padding:16px 2px;border-bottom:1px solid #2a2a2a;cursor:pointer}.place b{display:block}.place span{color:#aaa;font-size:14px}
 #fare,#driver,#trip,#done{display:none}
 .card{border:2px solid #eee;border-radius:16px;padding:14px;display:flex;justify-content:space-between;margin-top:10px;align-items:center;cursor:pointer}
-.card.sel{border-color:#111;background:#fffbe6}.price{font-size:20px;font-weight:bold}
+.card.sel{border-color:#f5b800;background:#fffbe6;color:#111}.price{font-size:20px;font-weight:bold}
 .row{display:flex;justify-content:space-between;padding:14px 2px;border-bottom:1px solid #eee;font-weight:bold}
-.btn{width:100%;padding:16px;background:#ffcf00;border:0;border-radius:30px;font-size:18px;font-weight:bold;margin-top:14px;cursor:pointer}
+.btn{width:100%;padding:16px;background:#ffcf00;border:0;border-radius:30px;font-size:18px;font-weight:bold;margin-top:14px;cursor:pointer;color:#111}
 .head{font-size:22px;font-weight:900}.barBox{height:6px;background:#eee;border-radius:10px;margin:12px 0}
 #bar,#tbar{height:100%;width:0;background:#22aa55;border-radius:10px}
 .otp{display:flex;gap:8px;justify-content:center;margin:14px}
 .otp span{width:46px;height:52px;border:2px solid #ddd;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900}
 .acts{display:flex;gap:10px}.acts button{flex:1;padding:14px;border:0;border-radius:30px;font-weight:bold;cursor:pointer}
-.dark{background:#111;color:#fff}.grey{background:#f0f0f0}
+.darkb{background:#111;color:#fff}.grey{background:#f0f0f0}
 .driver{display:flex;gap:14px;align-items:center;background:#f8f9fb;border-radius:20px;padding:14px;margin-top:10px}
 .driver img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #ffcf00}
 .plateBox{text-align:center;margin-top:12px}
-.plate{display:inline-block;background:#fff;border:3px solid #111;border-radius:10px;padding:8px 14px;font-size:24px;font-weight:900;letter-spacing:1px;box-shadow:0 2px 8px #0002}
-.plate small{background:#2456a6;color:#fff;border-radius:4px;padding:2px 5px;font-size:11px;vertical-align:middle}
+.plate{display:inline-block;background:#fff;color:#111;border:3px solid #111;border-radius:10px;padding:8px 14px;font-size:24px;font-weight:900}
+.plate small{background:#2456a6;color:#fff;border-radius:4px;padding:2px 5px;font-size:11px}
 .stars{font-size:42px;text-align:center;letter-spacing:8px}.stars span{color:#ddd;cursor:pointer}.stars span.on{color:#f5b800}
 .nav{display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:16px;padding-top:12px;text-align:center;font-size:13px}
 .nav div{cursor:pointer}
+.msg{max-width:78%;padding:12px 14px;border-radius:18px;margin:8px 0;line-height:1.4}
+.me{background:#ffcf00;color:#111;margin-left:auto;border-bottom-right-radius:4px}
+.him{background:#262626;border-bottom-left-radius:4px}
+#chatInputRow{display:flex;gap:8px;position:sticky;bottom:0;background:#121212;padding:10px 0}
+#chatInputRow button{background:#ffcf00;border:0;border-radius:50%;width:54px;font-size:20px;cursor:pointer}
+#qrVideo{width:100%;border-radius:18px;background:#000}
 @media(min-width:700px){#sheet{left:50%;right:auto;transform:translateX(-50%);width:480px;border-radius:24px;bottom:20px}}
 </style></head><body>
-<iframe id="map" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=80.24%2C13.05%2C80.30%2C13.11&layer=mapnik&marker=13.0827%2C80.2707"></iframe>
+<div id="map"></div>
 <div id="searchBox">
-<h2><span onclick="closeS()" style="cursor:pointer">←</span> Plan your ride</h2>
+<h2><span onclick="closeS()" style="cursor:pointer">←</span> <span id="planTxt">Plan your ride</span></h2>
 <input id="pickup" placeholder="○ Pickup location">
 <input id="drop" placeholder="■ Where to?">
 <div class="place" onclick="useCurrent()"><b>◎ Use current location</b><span id="cur">Tap pannu</span></div>
 <div id="list"></div>
 </div>
+<div id="chatBox">
+<h2><span onclick="$('chatBox').style.display='none'" style="cursor:pointer">←</span> Syed <span class="small" style="color:#8f8">● online</span></h2>
+<div id="msgs"></div>
+<div id="chatInputRow"><input id="chatIn" placeholder="Message Syed..." onkeydown="if(event.key=='Enter')sendMsg()"><button onclick="sendMsg()">➤</button></div>
+</div>
+<div id="qrBox">
+<h2><span onclick="closeQR()" style="cursor:pointer">←</span> Scan QR to pay</h2>
+<video id="qrVideo" autoplay playsinline></video>
+<p id="qrTxt">Camera-la QR kaattu da</p>
+</div>
 <div id="sheet">
 <div id="homeBox">
+<div class="topBtns"><button onclick="toggleLang()" id="langBtn">தமிழ்</button> <button onclick="document.body.classList.toggle('dark')">🌙</button></div>
 <div class="logo">Smart<span>Ride</span> 🏍️</div>
 <p class="small" id="greet"></p>
-<div class="search" onclick="openS()">🔍 Where do you want to go?</div>
-<div class="offer" onclick="alert('FIRST20 ready!')"><h2 style="margin:4px 0">Bike rides from ₹30</h2><b>Use code FIRST20 • 20% OFF</b></div>
+<div class="search" onclick="openS()" id="whereTxt">🔍 Where do you want to go?</div>
+<div class="offer" onclick="alert('FIRST20 ready!')"><h2 style="margin:4px 0" id="offerTxt">Bike rides from ₹30</h2><b>Use code FIRST20 • 20% OFF</b></div>
 <div class="chips">
 <div class="chip" onclick="quick('Home')">🏠 Home</div>
 <div class="chip" onclick="quick('Work')">💼 Work</div>
 <div class="chip" onclick="quick('Chennai Airport')">✈️ Airport</div>
 </div>
+<button class="btn" id="installBtn" style="display:none" onclick="installApp()">📲 Install SmartRide App</button>
 <div class="nav"><div><b>🏠<br>Home</b></div><div onclick="showRides()">🧾<br>Rides</div><div onclick="wallet()">👛<br>Wallet</div><div onclick="account()">👤<br>Account</div></div>
 </div>
-<div id="fare"><div class="logo">Choose a ride</div><p class="small" id="routeLine"></p><div id="options"></div>
+<div id="fare"><div class="logo" id="chooseTxt">Choose a ride</div><p class="small" id="routeLine"></p><div id="options"></div>
 <div class="row" onclick="coupon()" style="cursor:pointer"><span>🎟️ FIRST20</span><span id="coup">Apply</span></div>
 <button class="btn" id="bookBtn" onclick="book()">Book Bike</button></div>
 <div id="driver"><div class="head" id="arrive">Finding driver...</div><div class="barBox"><div id="bar"></div></div>
 <div id="dinfo" style="display:none">
-<div class="driver"><img src="https://randomuser.me/api/portraits/men/32.jpg" onerror="this.style.display='none'"><div><b style="font-size:22px">Syed</b><br><span class="small">⭐ 4.8 • 2,340 rides<br><span id="vehLine"></span><br>📞 7845484281</span></div></div>
+<div class="driver"><img src="syed.jpg" onerror="this.onerror=null;this.src='https://randomuser.me/api/portraits/men/32.jpg'"><div><b style="font-size:22px">Syed</b><br><span class="small">⭐ 4.8 • 2,340 rides<br><span id="vehLine"></span><br>📞 7845484281</span></div></div>
 <div style="font-size:36px;text-align:center;margin-top:8px" id="vehIcon">🏍️</div>
-<div class="plateBox"><div class="plate"><small>IND</small> TN 09 AB 1234</div></div>
+<div class="plateBox"><div class="plate"><small>IND</small> <span class="plateNo">TN 09 AB 1234</span></div></div>
 <p class="small" style="text-align:center">Share this OTP with Syed</p><div class="otp" id="otp"></div>
-<div class="acts"><button class="dark" onclick="location.href='tel:+917845484281'">📞 Call Syed</button><button class="grey" onclick="alert('Syed: Vandhutu iruken sir 🏍️')">💬 Message</button></div>
+<div class="acts"><button class="darkb" onclick="location.href='tel:+917845484281'">📞 Call Syed</button><button class="grey" onclick="openChat()">💬 Chat</button></div>
 <button class="btn" id="startBtn" style="display:none;background:#22aa55;color:#fff" onclick="startTrip()">✅ OTP verified • Start trip</button>
 <button class="btn grey" onclick="location.reload()">Cancel ride</button>
 </div></div>
 <div id="trip"><div class="head">On trip 🏍️</div><div class="barBox"><div id="tbar"></div></div>
-<div class="driver"><img src="https://randomuser.me/api/portraits/men/32.jpg" style="width:56px;height:56px" onerror="this.style.display='none'"><div><b>Syed</b><br><span class="small">⭐ 4.8 • TN 09 AB 1234</span></div></div>
+<div class="driver"><img src="syed.jpg" style="width:56px;height:56px" onerror="this.onerror=null;this.src='https://randomuser.me/api/portraits/men/32.jpg'"><div><b>Syed</b><br><span class="small">⭐ 4.8 • <span class="plateNo">TN 09 AB 1234</span></span></div></div>
 <div class="row"><span>📍 Drop</span><span id="tdrop"></span></div>
 <div class="row"><span>⏱️ Reaching in</span><span id="teta"></span></div>
-<div class="acts" style="margin-top:14px"><button class="grey" onclick="alert('Trip link copied 🔗')">🔗 Share</button><button class="dark" onclick="alert('SOS sent 🛡️')">🛡️ SOS</button></div></div>
+<div class="acts" style="margin-top:14px"><button class="grey" onclick="openChat()">💬 Chat</button><button class="grey" onclick="alert('Trip link copied 🔗')">🔗 Share</button><button class="darkb" onclick="alert('SOS sent 🛡️')">🛡️ SOS</button></div></div>
 <div id="done"><div class="head" style="text-align:center">Trip completed ✅</div><h1 style="text-align:center" id="total"></h1><div id="bill"></div>
-<div id="pay"><button class="btn" onclick="payNow('UPI')">📱 Pay with UPI</button><button class="btn grey" onclick="payNow('Cash')">Paid in Cash</button></div>
+<div id="pay"><button class="btn" onclick="openQR()">📷 Scan QR & Pay</button><button class="btn" onclick="payNow('UPI')">📱 Pay with UPI</button><button class="btn grey" onclick="payNow('Cash')">Paid in Cash</button></div>
 <div id="rate" style="display:none"><p style="text-align:center;font-weight:bold">Rate Syed</p><div class="stars" id="stars"></div>
 <button class="btn" onclick="finish()">Submit</button></div></div>
 </div>
 <script>
 var $=function(id){return document.getElementById(id)};
-var from=null,to=null,base=0,fare=0,final=0,used=false,mins=0,rating=0;
+var from=null,to=null,base=0,fare=0,final=0,used=false,mins=0,rating=0,tamil=false,qrStream=null,deferredPrompt=null;
+var plate=localStorage.getItem('sr_plate')||'TN 09 AB 1234';
+document.querySelectorAll('.plateNo').forEach(function(e){e.innerText=plate});
 var vehicles=[
 {name:'Bike',icon:'🏍️',desc:'Quick Bike rides',mult:1,eta:2,model:'Honda Shine • Black'},
 {name:'Auto',icon:'🛺',desc:'Comfy auto rides',mult:1.6,eta:4,model:'Bajaj RE • Yellow'},
 {name:'Cab',icon:'🚕',desc:'AC car rides',mult:2.8,eta:5,model:'Maruti Swift • White'}];
 var veh=vehicles[0];
-var places="Guindy Metro|13.009|80.213;Chennai Central Metro|13.082|80.275;Egmore Metro|13.078|80.261;Koyambedu Metro|13.073|80.195;Vadapalani Metro|13.052|80.212;Ashok Nagar Metro|13.038|80.211;Alandur Metro|13.004|80.201;Chennai Airport|13.06|80.169;Tambaram|12.925|80.117;Velachery|12.978|80.221;Phoenix Marketcity|12.991|80.217;T Nagar|13.042|80.234;Marina Beach|13.05|80.282;Adyar|13.001|80.257;Porur|13.038|80.156;Sholinganallur|12.901|80.228;Perungudi|12.965|80.246;Mylapore|13.034|80.268;Ambattur|13.114|80.154;Avadi|13.114|80.101;Perambur|13.11|80.239;Chromepet|12.951|80.146;Pallavaram|12.967|80.15;Kilambakkam Bus Stand|12.879|80.078;Anna Nagar|13.087|80.209;Thiruvanmiyur|12.983|80.259;Medavakkam|12.922|80.192;Siruseri IT Park|12.835|80.22;Home|13.04|80.23;Work|12.99|80.22"
-.split(';').map(function(s){var a=s.split('|');return{name:a[0],lat:+a[1],lon:+a[2]}});
-var hr=new Date().getHours();
-$('greet').innerText=(hr<12?'Good morning ☀️':hr<17?'Good afternoon 🌤️':'Good evening 🌙')+' '+(localStorage.getItem('sr_name')||'');
-var lastMap=0;
+var map=L.map('map',{zoomControl:false}).setView([13.0827,80.2707],13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+var meMarker=null,routeLineObj=null,pinA=null,pinB=null;
 if(navigator.geolocation)navigator.geolocation.watchPosition(function(p){
 var la=p.coords.latitude,lo=p.coords.longitude;
 if(!from)from={name:'Current location',lat:la,lon:lo};
-if(Date.now()-lastMap<15000)return;lastMap=Date.now();
-$('map').src='https://www.openstreetmap.org/export/embed.html?bbox='+(lo-0.01)+'%2C'+(la-0.01)+'%2C'+(lo+0.01)+'%2C'+(la+0.01)+'&layer=mapnik&marker='+la+'%2C'+lo;
+if(!meMarker){meMarker=L.circleMarker([la,lo],{radius:9,color:'#fff',weight:3,fillColor:'#2471ff',fillOpacity:1}).addTo(map);map.setView([la,lo],15)}
+else meMarker.setLatLng([la,lo]);
 },function(){},{enableHighAccuracy:true});
+var hr=new Date().getHours();
+$('greet').innerText=(hr<12?'Good morning ☀️':hr<17?'Good afternoon 🌤️':'Good evening 🌙')+' '+(localStorage.getItem('sr_name')||'Syed');
+function toggleLang(){tamil=!tamil;$('langBtn').innerText=tamil?'English':'தமிழ்';
+$('whereTxt').innerText=tamil?'🔍 எங்க போகணும்?':'🔍 Where do you want to go?';
+$('offerTxt').innerText=tamil?'பைக் ரைடு ₹30 முதல்':'Bike rides from ₹30';
+$('planTxt').innerText=tamil?'உங்க ரைடு':'Plan your ride';
+$('chooseTxt').innerText=tamil?'ரைடு தேர்ந்தெடு':'Choose a ride'}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;$('installBtn').style.display='block'});
+function installApp(){if(deferredPrompt)deferredPrompt.prompt();else alert('Browser menu ⋮ → Add to Home screen')}
 function openS(){$('searchBox').style.display='block';showList('')}
 function closeS(){$('searchBox').style.display='none'}
-function quick(n){openS();$('drop').value=n;showList(n)}
+function quick(n){openS();$('drop').value=n;searchPlaces(n)}
 function useCurrent(){if(from&&from.name=='Current location'){
-$('pickup').value='Current location';$('cur').innerText='✅ Current location set';
-if(to)route();return}
+$('pickup').value='Current location';$('cur').innerText='✅ Current location set';if(to)route();return}
 $('cur').innerText='Location edukuren...';
 navigator.geolocation.getCurrentPosition(function(p){
 from={name:'Current location',lat:p.coords.latitude,lon:p.coords.longitude};
 $('pickup').value='Current location';$('cur').innerText='✅ Current location set';
-if(to)route()},function(){$('cur').innerText='Permission kodu, illana pickup type pannu'})}
-function km(a,b){var x=(b.lat-a.lat)*111,y=(b.lon-a.lon)*108;return Math.sqrt(x*x+y*y)}
-function showList(q){q=q.toLowerCase();$('list').innerHTML='';
-places.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1}).slice(0,10)
-.forEach(function(p){var d=document.createElement('div');d.className='place';
-d.innerHTML='<b>'+(p.name.indexOf('Metro')>-1?'🚇 ':'◎ ')+p.name+'</b><span>Chennai</span>';
-d.onclick=function(){
+if(to)route()},function(){$('cur').innerText='Permission kodu da'})}
+var places="Guindy Metro|13.009|80.213;Chennai Central Metro|13.082|80.275;Egmore Metro|13.078|80.261;Koyambedu Metro|13.073|80.195;Vadapalani Metro|13.052|80.212;Ashok Nagar Metro|13.038|80.211;Alandur Metro|13.004|80.201;Chennai Airport|13.06|80.169;Tambaram|12.925|80.117;Velachery|12.978|80.221;Phoenix Marketcity|12.991|80.217;T Nagar|13.042|80.234;Marina Beach|13.05|80.282;Adyar|13.001|80.257;Porur|13.038|80.156;Sholinganallur|12.901|80.228;Perungudi|12.965|80.246;Mylapore|13.034|80.268;Ambattur|13.114|80.154;Avadi|13.114|80.101;Perambur|13.11|80.239;Chromepet|12.951|80.146;Pallavaram|12.967|80.15;Kilambakkam Bus Stand|12.879|80.078;Anna Nagar|13.087|80.209;Thiruvanmiyur|12.983|80.259;Medavakkam|12.922|80.192;Siruseri IT Park|12.835|80.22;Home|13.04|80.23;Work|12.99|80.22"
+.split(';').map(function(s){var a=s.split('|');return{name:a[0],lat:+a[1],lon:+a[2]}});
+function pickPlace(p){
 if(document.activeElement==$('pickup')&&!$('drop').value){
 from=p;$('pickup').value=p.name;$('drop').focus();showList('')}
 else{to=p;$('drop').value=p.name;
 if(!from){from={name:'Chennai Central',lat:13.082,lon:80.275};$('pickup').value='Chennai Central'}
-route()}};
-$('list').appendChild(d)})}
-$('drop').oninput=function(){showList(this.value)};
-$('pickup').oninput=function(){from=null;showList(this.value)};
+route()}}
+function showList(q){q=(q||'').toLowerCase();$('list').innerHTML='';
+places.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1}).slice(0,8)
+.forEach(function(p){var d=document.createElement('div');d.className='place';
+d.innerHTML='<b>'+(p.name.indexOf('Metro')>-1?'🚇 ':'◎ ')+p.name+'</b><span>Chennai</span>';
+d.onclick=function(){pickPlace(p)};$('list').appendChild(d)})}
+var searchTimer=null;
+function searchPlaces(q){showList(q);clearTimeout(searchTimer);if(q.length<3)return;
+searchTimer=setTimeout(function(){
+fetch('https://nominatim.openstreetmap.org/search?format=json&limit=8&countrycodes=in&q='+encodeURIComponent(q+' Chennai'))
+.then(function(r){return r.json()}).then(function(data){
+data.forEach(function(x){var p={name:x.display_name.split(',').slice(0,2).join(','),lat:+x.lat,lon:+x.lon};
+var d=document.createElement('div');d.className='place';
+d.innerHTML='<b>📍 '+p.name+'</b><span>'+x.display_name.split(',').slice(2,4).join(',')+'</span>';
+d.onclick=function(){pickPlace(p)};$('list').appendChild(d)})})
+.catch(function(){})},500)}
+$('drop').oninput=function(){searchPlaces(this.value)};
+$('pickup').oninput=function(){from=null;searchPlaces(this.value)};
+function km(a,b){var x=(b.lat-a.lat)*111,y=(b.lon-a.lon)*108;return Math.sqrt(x*x+y*y)}
 function render(){$('options').innerHTML='';
 vehicles.forEach(function(v){var d=document.createElement('div');
 d.className='card'+(v==veh?' sel':'');
@@ -131,17 +174,26 @@ d.onclick=function(){veh=v;fare=Math.round(base*v.mult);
 final=used?Math.round(fare*0.8):fare;$('bookBtn').innerText='Book '+v.name;render()};
 $('options').appendChild(d)})}
 function route(){closeS();$('homeBox').style.display='none';$('fare').style.display='block';
-var dist=Math.max(1,km(from,to));mins=Math.max(3,Math.round(dist/25*60));
+var dist=Math.max(1,km(from,to)*1.3);mins=Math.max(3,Math.round(dist/25*60));
 base=Math.max(30,Math.round(dist*9));veh=vehicles[0];fare=base;final=base;used=false;
-$('coup').innerText='Apply';
-$('routeLine').innerText=from.name+' → '+to.name+' • '+dist.toFixed(1)+' km';
-$('bookBtn').innerText='Book Bike';render()}
-function coupon(){if(used)return;used=true;final=Math.round(fare*0.8);
-$('coup').innerText='Applied ✅';render()}
+$('coup').innerText='Apply';$('bookBtn').innerText='Book Bike';
+$('routeLine').innerText=from.name+' → '+to.name+' • '+dist.toFixed(1)+' km';render();
+if(pinA)map.removeLayer(pinA);if(pinB)map.removeLayer(pinB);if(routeLineObj)map.removeLayer(routeLineObj);
+pinA=L.marker([from.lat,from.lon]).addTo(map);pinB=L.marker([to.lat,to.lon]).addTo(map);
+fetch('https://router.project-osrm.org/route/v1/driving/'+from.lon+','+from.lat+';'+to.lon+','+to.lat+'?overview=full&geometries=geojson')
+.then(function(r){return r.json()}).then(function(d){
+var r=d.routes[0];dist=r.distance/1000;mins=Math.max(3,Math.round(r.duration/60));
+base=Math.max(30,Math.round(dist*9));fare=Math.round(base*veh.mult);
+final=used?Math.round(fare*0.8):fare;
+$('routeLine').innerText=from.name+' → '+to.name+' • '+dist.toFixed(1)+' km • '+mins+' mins';render();
+window.routeCoords=r.geometry.coordinates.map(function(c){return[c[1],c[0]]});
+routeLineObj=L.geoJSON(r.geometry,{style:{color:'#111',weight:6}}).addTo(map);
+map.fitBounds(routeLineObj.getBounds(),{padding:[40,300]})})
+.catch(function(){map.fitBounds([[from.lat,from.lon],[to.lat,to.lon]],{padding:[40,300]})})}
+function coupon(){if(used)return;used=true;final=Math.round(fare*0.8);$('coup').innerText='Applied ✅';render()}
 function book(){$('fare').style.display='none';$('driver').style.display='block';
-$('vehLine').innerText=veh.icon+' '+veh.model;$('vehIcon').innerText=veh.icon;
-$('bar').style.width='15%';
-setTimeout(function(){$('dinfo').style.display='block';
+$('vehLine').innerText=veh.icon+' '+veh.model;$('vehIcon').innerText=veh.icon;$('bar').style.width='15%';
+setTimeout(function(){$('dinfo').style.display='block';riderToPickup();
 var otp=String(Math.floor(1000+Math.random()*9000));
 $('otp').innerHTML=otp.split('').map(function(n){return'<span>'+n+'</span>'}).join('');
 var sec=10;$('arrive').innerText='Syed arriving in 0:10';
@@ -150,7 +202,7 @@ $('arrive').innerText=sec>0?'Syed arriving in 0:'+String(sec).padStart(2,'0'):'S
 $('bar').style.width=(15+(10-sec)*8.5)+'%';
 if(sec<=0){clearInterval(t);$('startBtn').style.display='block'}},1000)},2000)}
 function startTrip(){$('driver').style.display='none';$('trip').style.display='block';
-$('tdrop').innerText=to.name;var step=0;
+$('tdrop').innerText=to.name;riderTrip();var step=0;
 var t=setInterval(function(){step++;$('tbar').style.width=(step/15*100)+'%';
 var left=Math.ceil(mins*(1-step/15));$('teta').innerText=left>0?left+' mins':'Arriving';
 if(step>=15){clearInterval(t);complete()}},1000)}
@@ -159,22 +211,61 @@ $('total').innerText='₹'+final;
 $('bill').innerHTML='<div class="row"><span>'+veh.name+' fare</span><span>₹'+fare+'</span></div>'+
 (fare>final?'<div class="row"><span>FIRST20</span><span>-₹'+(fare-final)+'</span></div>':'')+
 '<div class="row"><span>Total</span><span>₹'+final+'</span></div>'}
-function payNow(m){$('pay').style.display='none';$('rate').style.display='block';
-$('stars').innerHTML='';
+function payNow(m){$('pay').style.display='none';$('rate').style.display='block';$('stars').innerHTML='';
 for(var i=1;i<=5;i++)(function(n){var s=document.createElement('span');s.innerText='★';
-s.onclick=function(){rating=n;
-Array.from($('stars').children).forEach(function(e,j){e.className=j<n?'on':''})};
+s.onclick=function(){rating=n;Array.from($('stars').children).forEach(function(e,j){e.className=j<n?'on':''})};
 $('stars').appendChild(s)})(i);
 alert('Payment successful via '+m+' ✅')}
 function finish(){var h=[];try{h=JSON.parse(localStorage.getItem('sr_rides')||'[]')}catch(e){}
 h.unshift(veh.icon+' '+to.name+' • ₹'+final+' • ⭐ '+rating+' • Syed');
 localStorage.setItem('sr_rides',JSON.stringify(h.slice(0,10)));
 alert('Thanks da! ⭐ '+rating);location.reload()}
+function openChat(){$('chatBox').style.display='block';
+if(!$('msgs').innerHTML)addMsg('him','Vanakkam sir, naan Syed. Vandhutu iruken 🏍️')}
+function addMsg(who,txt){var d=document.createElement('div');d.className='msg '+who;d.innerText=txt;
+$('msgs').appendChild(d);$('chatBox').scrollTop=99999}
+function sendMsg(){var v=$('chatIn').value.trim();if(!v)return;$('chatIn').value='';addMsg('me',v);
+setTimeout(function(){addMsg('him','Seri sir, 2 mins-la vandhudren 👍')},1200)}
+function openQR(){$('qrBox').style.display='block';$('qrTxt').innerText='Camera-la QR kaattu da';
+navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(s){
+qrStream=s;$('qrVideo').srcObject=s;
+if(!('BarcodeDetector' in window)){$('qrTxt').innerText='Indha phone-la QR scan support illa, UPI button use pannu';return}
+var det=new BarcodeDetector({formats:['qr_code']});
+var scan=setInterval(function(){det.detect($('qrVideo')).then(function(codes){
+if(codes.length){clearInterval(scan);closeQR();payNow('QR')}}).catch(function(){})},600);
+}).catch(function(){$('qrTxt').innerText='Camera permission kodu da'})}
+function closeQR(){$('qrBox').style.display='none';
+if(qrStream){qrStream.getTracks().forEach(function(t){t.stop()});qrStream=null}}
 function showRides(){var h=[];try{h=JSON.parse(localStorage.getItem('sr_rides')||'[]')}catch(e){}
 alert(h.length?h.join('\n'):'Innum ride pannala da')}
 function wallet(){var w=+localStorage.getItem('sr_wallet')||0;
-var a=prompt('👛 Balance ₹'+w+'\nAdd amount:');if(a){w+=+a;
-localStorage.setItem('sr_wallet',w);alert('Wallet ₹'+w+' ✅')}}
+var a=prompt('👛 Balance ₹'+w+'\nAdd amount:');if(a){w+=+a;localStorage.setItem('sr_wallet',w);alert('Wallet ₹'+w+' ✅')}}
 function account(){var n=prompt('Un peru:',localStorage.getItem('sr_name')||'Syed');
-if(n){localStorage.setItem('sr_name',n);location.reload()}}
+if(n)localStorage.setItem('sr_name',n);
+var p=prompt('Bike number:',plate);
+if(p){plate=p.toUpperCase();localStorage.setItem('sr_plate',plate);
+document.querySelectorAll('.plateNo').forEach(function(e){e.innerText=plate})}
+alert('Saved ✅')}
+var riderMarker=null,riderTimer=null;
+function bikeIcon(){return L.divIcon({className:'',html:'<div style="font-size:34px;filter:drop-shadow(0 2px 3px #0008)">🏍️</div>',iconSize:[40,40],iconAnchor:[20,20]})}
+function moveRider(coords,seconds){
+clearInterval(riderTimer);
+if(!riderMarker)riderMarker=L.marker(coords[0],{icon:bikeIcon(),zIndexOffset:1000}).addTo(map);
+riderMarker.setLatLng(coords[0]);
+var start=Date.now();
+riderTimer=setInterval(function(){
+var p=Math.min(1,(Date.now()-start)/(seconds*1000));
+var idx=p*(coords.length-1),i=Math.floor(idx),f=idx-i;
+var a=coords[i],b=coords[Math.min(i+1,coords.length-1)];
+riderMarker.setLatLng([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);
+if(p>=1)clearInterval(riderTimer)},100)}
+function riderToPickup(){
+var sLat=from.lat+0.008,sLon=from.lon-0.008;
+fetch('https://router.project-osrm.org/route/v1/driving/'+sLon+','+sLat+';'+from.lon+','+from.lat+'?overview=full&geometries=geojson')
+.then(function(r){return r.json()}).then(function(d){
+moveRider(d.routes[0].geometry.coordinates.map(function(c){return[c[1],c[0]]}),10)})
+.catch(function(){moveRider([[sLat,sLon],[from.lat,from.lon]],10)})}
+function riderTrip(){
+if(window.routeCoords)moveRider(window.routeCoords,15);
+else moveRider([[from.lat,from.lon],[to.lat,to.lon]],15)}
 </script></body></html>

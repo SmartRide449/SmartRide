@@ -14,6 +14,7 @@ input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:1
 .list div:active{background:#fff7cc}
 #bike{background:#fff7cc;border:2px solid #ffcc00;border-radius:12px;padding:10px;margin:8px 0;font-weight:bold}
 #fare{font-weight:bold;margin-top:8px;text-align:center;font-size:18px}
+#gps{width:100%;padding:11px;background:#fff;color:#111;border:1px solid #ccc;border-radius:10px;font-size:15px;font-weight:bold}
 #book{display:none;width:100%;padding:13px;background:#ffcc00;color:#000;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:6px}
 #driver{display:none;background:#eaffea;border:2px solid #22aa55;border-radius:12px;padding:12px;margin-top:10px;text-align:center;font-size:17px;line-height:1.6}
 </style>
@@ -21,11 +22,12 @@ input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:1
 <body>
 <div id="box">
 <b>🏍️ SmartRide Bike</b>
-<input id="pickup" placeholder="🟢 Pickup enga?" autocomplete="off">
+<input id="pickup" placeholder="🟢 Pickup location" autocomplete="off">
 <div id="pickupList" class="list"></div>
-<input id="drop" placeholder="🔴 Drop enga?" autocomplete="off">
+<button id="gps" onclick="useLocation()">📍 Use current location</button>
+<input id="drop" placeholder="🔴 Drop location" autocomplete="off">
 <div id="dropList" class="list"></div>
-<div id="bike">🏍️ Bike &nbsp;•&nbsp; ₹20 + ₹9/km</div>
+<div id="bike">🏍️ Bike &nbsp;•&nbsp; ₹9/km</div>
 <div id="fare"></div>
 <button id="book" onclick="bookRide()">Book Bike 🏍️</button>
 <div id="driver"></div>
@@ -36,19 +38,42 @@ input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:1
 var map=L.map('map',{zoomControl:false}).setView([13.0827,80.2707],12);
 L.control.zoom({position:'bottomright'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-var line, from=null, to=null, timer;
+var line, marker, from=null, to=null, timer;
+function cleanName(p){
+var parts=p.display_name.split(',').map(function(s){return s.trim();})
+.filter(function(s){return s && !/^Ward/i.test(s) && !/[\u0B80-\u0BFF]/.test(s);});
+return parts.slice(0,2).join(', ');
+}
+function useLocation(){
+pickup.value='Locating...';
+navigator.geolocation.getCurrentPosition(async function(pos){
+var lat=pos.coords.latitude, lon=pos.coords.longitude;
+from={lat:lat,lon:lon};
+if(marker)map.removeLayer(marker);
+marker=L.marker([lat,lon]).addTo(map);
+map.setView([lat,lon],15);
+try{
+var r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat=${lat}&lon=${lon}`);
+var d=await r.json();
+pickup.value=cleanName(d);
+}catch(e){pickup.value='Current location';}
+if(from&&to)route();
+},function(){
+pickup.value='';
+alert('Location permission denied. Please allow location access.');
+});
+}
 function suggest(input,list,isPickup){
 clearTimeout(timer);
 if(input.value.length<3){list.innerHTML='';return;}
 timer=setTimeout(async function(){
-list.innerHTML='<div>🔍 Theditu irukom...</div>';
-var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1&q='+encodeURIComponent(input.value+', Chennai, Tamil Nadu'));
+list.innerHTML='<div>Searching...</div>';
+var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1&accept-language=en&q='+encodeURIComponent(input.value+', Chennai, Tamil Nadu'));
 var d=await r.json();
 list.innerHTML='';
-if(!d.length){list.innerHTML='<div>Area kedakala</div>';return;}
+if(!d.length){list.innerHTML='<div>No results found</div>';return;}
 d.forEach(function(p){
-var parts=p.display_name.split(',');
-var name=parts.slice(0,3).join(',').trim();
+var name=cleanName(p);
 var div=document.createElement('div');
 div.innerText='📍 '+name;
 div.onclick=function(){
@@ -64,16 +89,16 @@ list.appendChild(div);
 pickup.oninput=function(){from=null;suggest(pickup,pickupList,true);};
 drop.oninput=function(){to=null;suggest(drop,dropList,false);};
 async function route(){
-fare.innerText='Route theditu irukom...';
+fare.innerText='Finding route...';
 book.style.display='none';
 driver.style.display='none';
 var r=await fetch(`https://router.project-osrm.org/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}?overview=full&geometries=geojson`);
 var d=await r.json(), rt=d.routes[0];
 if(line)map.removeLayer(line);
 line=L.geoJSON(rt.geometry,{style:{color:'blue',weight:5}}).addTo(map);
-map.fitBounds(line.getBounds(),{paddingTopLeft:[0,260]});
+map.fitBounds(line.getBounds(),{paddingTopLeft:[0,320]});
 var km=(rt.distance/1000).toFixed(1);
-var price=Math.max(30,Math.round(20+km*9));
+var price=Math.max(30,Math.round(km*9));
 fare.innerText=`🏍️ ${km} km • ${Math.round(km/25*60)} mins • ₹${price}`;
 book.innerText=`Book Bike 🏍️ ₹${price}`;
 book.style.display='block';
@@ -81,10 +106,10 @@ book.style.display='block';
 function bookRide(){
 book.style.display='none';
 driver.style.display='block';
-driver.innerHTML='🔍 Driver theditu irukom...';
+driver.innerHTML='Finding your driver...';
 setTimeout(function(){
 var otp=Math.floor(1000+Math.random()*9000);
-driver.innerHTML=`✅ <b>Driver vandhutaaru!</b><br>👤 Karthik • ⭐ 4.8<br>🏍️ Honda Shine<br><b>TN 09 AB 1234</b><br>🔑 OTP: <b>${otp}</b><br>⏱️ 4 mins-la varuvaaru`;
+driver.innerHTML=`✅ <b>Driver assigned</b><br>👤 Karthik • ⭐ 4.8<br>🏍️ Honda Shine<br><b>TN 09 AB 1234</b><br>🔑 OTP: <b>${otp}</b><br>⏱️ Arriving in 4 mins`;
 },3000);
 }
 </script>

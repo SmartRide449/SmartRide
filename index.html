@@ -1,71 +1,232 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SmartRide</title>
+<!DOCTYPE html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111"><title>SmartRide PRO</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-body{font-family:Arial;margin:0;background:#0b0b12;color:#fff}
-.logo{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#6d28d9,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold}
-.top{display:flex;gap:14px;align-items:center;padding:16px}
-#map{height:320px;margin:0 14px;border-radius:20px}
-.box{padding:14px}input,select,button,a.pay{width:100%;box-sizing:border-box;padding:15px;margin:7px 0;border-radius:14px;border:0;font-size:16px;display:block;text-align:center;text-decoration:none}
-button{background:#f59e0b;font-weight:bold}.pay{background:#22c55e;color:#000;font-weight:bold}
-.card{background:#171724;padding:15px;border-radius:16px;line-height:1.7}
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#111;color:#111}
+#splash{position:fixed;inset:0;z-index:2000;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.5s}
+#splash h1{font-size:44px;margin:10px}#splash span{color:#ffcf00}
+.bike{font-size:70px;animation:ride 1s ease-in-out infinite alternate}
+@keyframes ride{from{transform:translateX(-25px)}to{transform:translateX(25px)}}
+#map{height:100vh;z-index:0}
+#topbar{position:fixed;top:14px;left:14px;right:14px;z-index:600;display:flex;justify-content:space-between}
+.logo{background:#111;color:#fff;padding:10px 16px;border-radius:30px;font-weight:900;font-size:19px}
+.logo span{color:#ffcf00}.icon{width:46px;height:46px;border:0;border-radius:50%;background:#fff;font-size:19px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:500;background:#fff;border-radius:28px 28px 0 0;padding:10px 18px 18px;max-height:86vh;overflow:auto;box-shadow:0 -6px 30px #0004}
+.handle{width:46px;height:5px;background:#ddd;border-radius:10px;margin:4px auto 14px}
+.small{color:#777;font-size:14px}.search{background:#f4f5f7;border:2px solid #eee;border-radius:16px;padding:16px;font-size:17px;font-weight:700;margin:14px 0;cursor:pointer}
+.svcs{display:flex;gap:10px}.svc{flex:1;background:#f7f8fa;border:1px solid #eee;border-radius:18px;padding:14px 6px;text-align:center;cursor:pointer}
+.svc .ic{font-size:34px}.svc b{display:block}.svc small{color:#22aa55;font-weight:700}
+.offer{margin-top:14px;background:linear-gradient(120deg,#111,#3a3200);color:#fff;border-radius:20px;padding:18px}
+.offer b{color:#ffcf00}.chips{display:flex;gap:10px;margin-top:12px}
+.chip{flex:1;background:#f4f7fb;border-radius:14px;padding:12px;font-weight:700;text-align:center;cursor:pointer}
+#searchBox{display:none;position:fixed;inset:0;z-index:999;background:#101010;color:#fff;padding:22px 18px;overflow:auto}
+input{width:100%;background:#222;border:1px solid #333;color:#fff;border-radius:14px;padding:16px;font-size:17px;margin:8px 0;outline:none}
+.place{padding:16px 2px;border-bottom:1px solid #262626;cursor:pointer}.place span{color:#999;font-size:14px}
+#fare,#driver,#trip,#done{display:none}
+.card{border:2px solid #eee;border-radius:18px;padding:14px;display:flex;justify-content:space-between;margin-top:10px;align-items:center;cursor:pointer}
+.card.sel{border-color:#111;background:#fff8d6}.card .ic{font-size:38px;margin-right:12px}
+.price{font-size:20px;font-weight:900;text-align:right}.price small{display:block;color:#999;text-decoration:line-through}
+.row{display:flex;justify-content:space-between;padding:14px 2px;border-bottom:1px solid #eee;font-weight:700}
+.btn{width:100%;padding:17px;background:#ffcf00;border:0;border-radius:16px;font-size:18px;font-weight:900;margin-top:14px;cursor:pointer}
+.grey{background:#f0f0f0}.green{background:#22aa55;color:#fff}
+.head{font-size:23px;font-weight:900}.barBox{height:6px;background:#eee;border-radius:10px;margin:12px 0;overflow:hidden}
+#bar,#tbar{height:100%;width:0;background:#22aa55;transition:.4s}
+.otp{display:flex;gap:8px;justify-content:center;margin:14px}
+.otp span{width:48px;height:54px;background:#111;color:#ffcf00;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:900}
+.driver{display:flex;gap:14px;align-items:center;background:#f8f9fb;border:1px solid #eee;border-radius:20px;padding:14px;margin-top:12px}
+.avatar{width:70px;height:70px;border-radius:50%;background:#111;color:#ffcf00;display:flex;align-items:center;justify-content:center;font-size:34px}
+.badge{background:#22aa55;color:#fff;font-size:11px;padding:3px 8px;border-radius:20px}
+.plate{display:inline-block;background:#fff;border:3px solid #111;border-radius:10px;padding:8px 16px;font-size:24px;font-weight:900}
+.stars{font-size:44px;text-align:center;letter-spacing:8px}.stars span{color:#ddd;cursor:pointer}.stars span.on{color:#f5b800}
+.nav{display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:16px;padding-top:12px;text-align:center;font-size:12px;color:#888}
 </style></head><body>
-<div class="top"><div class="logo">SR</div><div><h2 style="margin:0">SmartRide 🏍️</h2><small>Map-la trip book pannu</small></div></div>
+<div id="splash"><div class="bike">🏍️</div><h1>Smart<span>Ride</span></h1><p>Chennai's own ride</p></div>
 <div id="map"></div>
-<div class="box">
-<input id="riderName" placeholder="Un peru">
-<select id="pickup" onchange="route()"></select>
-<select id="drop" onchange="route()"></select>
-<select id="vehicle" onchange="route()"><option value="bike">Bike 🏍️</option><option value="auto">Auto 🛺</option><option value="car">Car 🚗</option></select>
-<div class="card" id="fareBox">Pickup, Drop select pannu</div>
-<button onclick="book()">🚀 Trip Book Pannu</button>
-<a class="pay" id="upiBtn" style="display:none">💸 Pay with UPI</a>
-<div class="card" id="msg">Captain-ku alarm pogum 🔔</div>
+<div id="topbar"><div class="logo">Smart<span>Ride</span></div>
+<button class="icon" onclick="locate()">◎</button></div>
+<div id="searchBox">
+<h2><span onclick="closeS()" style="cursor:pointer">←</span> Plan your ride</h2>
+<input id="pickup" placeholder="○ Pickup area">
+<input id="drop" placeholder="■ Drop area">
+<div class="place" onclick="useCurrent()"><b>◎ Use current location</b><br><span id="cur">Tap pannu</span></div>
+<div id="list"></div>
+</div>
+<div id="sheet"><div class="handle"></div>
+<div id="homeBox">
+<h2 id="greet" style="margin:2px 0">Vanakkam 👋</h2>
+<p class="small" style="margin:0">Enga ponum innikku?</p>
+<div class="search" onclick="openS()">🔍 Where do you want to go?</div>
+<div class="svcs">
+<div class="svc" onclick="pickSvc(0)"><div class="ic">🏍️</div><b>Bike</b><small>₹30 onwards</small></div>
+<div class="svc" onclick="pickSvc(1)"><div class="ic">🛺</div><b>Auto</b><small>₹48 onwards</small></div>
+<div class="svc" onclick="pickSvc(2)"><div class="ic">🚕</div><b>Cab</b><small>₹84 onwards</small></div>
+<div class="svc" onclick="alert('Parcel seekiram varum 📦')"><div class="ic">📦</div><b>Parcel</b><small>Soon</small></div>
+</div>
+<div class="offer"><h3 style="margin:0">First ride 20% OFF 🏍️</h3><b>Code: FIRST20</b></div>
+<div class="chips">
+<div class="chip" onclick="quick('T Nagar')">📍 T Nagar</div>
+<div class="chip" onclick="quick('Velachery')">📍 Velachery</div>
+<div class="chip" onclick="quick('Chennai Airport')">✈️ Airport</div>
+</div>
+<div class="nav"><div><b>🏠<br>Home</b></div><div onclick="showRides()">🧾<br>Rides</div>
+<div onclick="alert('Wallet seekiram varum 👛')">👛<br>Wallet</div><div onclick="account()">👤<br>Account</div></div>
+</div>
+<div id="fare"><div class="head">Choose a ride</div><p class="small" id="routeLine"></p>
+<div id="options"></div>
+<div class="row" onclick="coupon()" style="cursor:pointer"><span>🎟️ FIRST20</span><span id="coup">Apply</span></div>
+<button class="btn" id="bookBtn" onclick="book()">Book Bike</button>
+<button class="btn grey" onclick="location.reload()">← Back</button></div>
+<div id="driver"><div class="head" id="arrive">Captain theduren... 🔔</div>
+<div class="barBox"><div id="bar"></div></div>
+<div id="dinfo" style="display:none">
+<div class="driver"><div class="avatar">🏍️</div>
+<div><b style="font-size:22px" id="capName">Captain</b> <span class="badge">✓ Verified</span>
+<br><span class="small" id="vehLine"></span></div></div>
+<div style="text-align:center;margin-top:12px"><div class="plate" id="plate">TN -- -- ----</div></div>
+<p class="small" style="text-align:center">Indha OTP Captain kitta sollu</p>
+<div class="otp" id="otp"></div>
+<button class="btn green" id="startBtn" style="display:none" onclick="startTrip()">✅ Captain vandhutan • Start Trip</button>
+</div>
+<button class="btn grey" onclick="cancelRide()">Cancel Ride</button></div>
+<div id="trip"><div class="head">On Trip 🏍️</div><div class="barBox"><div id="tbar"></div></div>
+<div class="row"><span>📍 Drop</span><span id="tdrop"></span></div>
+<div class="row"><span>⏱️ Reaching in</span><span id="teta"></span></div>
+<button class="btn grey" onclick="alert('SOS CEO-ku poachu 🛡️')">🛡️ SOS</button></div>
+<div id="done"><div class="head" style="text-align:center">Trip Completed ✅</div>
+<h1 style="text-align:center;font-size:44px" id="total"></h1><div id="bill"></div>
+<div id="pay">
+<button class="btn" onclick="payUPI()">📱 Pay with UPI</button>
+<button class="btn grey" onclick="showRate()">💵 Paid in Cash</button>
+</div>
+<div id="rate" style="display:none"><p style="text-align:center;font-weight:bold">Captain-ku rating kodu ⭐</p>
+<div class="stars" id="stars"></div>
+<button class="btn" onclick="finish()">Submit</button></div></div>
 </div>
 <script>
-let places={
-"T. Nagar":[13.0418,80.2341],"Velachery":[12.9815,80.2180],"Guindy":[13.0067,80.2206],
-"Saidapet":[13.0217,80.2231],"Adyar":[13.0012,80.2565],"Mylapore":[13.0339,80.2619],
-"Anna Nagar":[13.0850,80.2101],"Porur":[13.0358,80.1569],"Tambaram":[12.9249,80.1000],
-"Chromepet":[12.9516,80.1462],"Perungudi":[12.9654,80.2461],"Sholinganallur":[12.9010,80.2279],
-"Medavakkam":[12.9229,80.1927],"Madipakkam":[12.9647,80.1967],"Nanganallur":[12.9803,80.1906],
-"Vadapalani":[13.0500,80.2121],"Kodambakkam":[13.0517,80.2225],"Koyambedu":[13.0694,80.1948],
-"Ambattur":[13.1143,80.1548],"Royapuram":[13.1152,80.2951],"Perambur":[13.1165,80.2337],
-"Egmore":[13.0732,80.2609],"Chennai Central":[13.0827,80.2707],"Thiruvanmiyur":[12.9830,80.2594],
-"Besant Nagar":[13.0002,80.2668],"Ashok Nagar":[13.0382,80.2120],"KK Nagar":[13.0405,80.1998],
-"Thoraipakkam":[12.9416,80.2367],"Pallikaranai":[12.9386,80.2030],"Avadi":[13.1067,80.0980]
-};
-let map=L.map('map').setView([13.04,80.23],11);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-let line,m1,m2,fare=0,km=0;
-let opts=Object.keys(places).map(a=>'<option>'+a+'</option>').join('');
-pickup.innerHTML=opts;drop.innerHTML=opts;drop.selectedIndex=1;
-function dist(a,b){let R=6371,dLat=(b[0]-a[0])*Math.PI/180,dLon=(b[1]-a[1])*Math.PI/180;
-let x=Math.sin(dLat/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLon/2)**2;
-return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
-function route(){
-let a=places[pickup.value],b=places[drop.value];km=dist(a,b);
-let rate={bike:[30,12],auto:[40,16],car:[60,22]}[vehicle.value];
-fare=Math.round(rate[0]+km*rate[1]);
-if(line)map.removeLayer(line);if(m1)map.removeLayer(m1);if(m2)map.removeLayer(m2);
-m1=L.marker(a).addTo(map).bindPopup('📍 '+pickup.value);
-m2=L.marker(b).addTo(map).bindPopup('🏁 '+drop.value);
-line=L.polyline([a,b],{color:'#f59e0b',weight:5}).addTo(map);
-map.fitBounds(line.getBounds(),{padding:[30,30]});
-fareBox.innerHTML='📍 '+pickup.value+' → 🏁 '+drop.value+'<br>📏 Distance: <b>'+km.toFixed(1)+' km</b><br>💰 Fare: <b>₹'+fare+'</b>';
-}
-async function book(){
-route();
-let data={name:riderName.value,pickup:pickup.value,drop:drop.value,vehicle:vehicle.value,km:+km.toFixed(1),fare:fare,status:'waiting',time:Date.now()};
-if(!data.name){msg.innerHTML='⚠️ Peru podu CEO sir';return;}
-msg.innerHTML='⏳ Captain-ku anupuren...';
-let r=await fetch('https://smartride-f9097-default-rtdb.asia-southeast1.firebasedatabase.app/rides.json',{method:'POST',body:JSON.stringify(data)});
-if(r.ok){msg.innerHTML='✅ <b>Trip Book Aachu!</b><br>Captain-ku alarm poachu 🔔<br>💰 Fare ₹'+fare;
-upiBtn.style.display='block';
-upiBtn.href='upi://pay?pa=YOURUPI@okaxis&pn=SmartRide&am='+fare+'&cu=INR&tn=SmartRideTrip';
-upiBtn.innerHTML='💸 Pay with UPI • ₹'+fare;}
-else msg.innerHTML='❌ Error, marubadiyum try pannu';
-}
-route();
+var UPI_ID='YOURUPI@okaxis';
+var DB='https://smartride-f9097-default-rtdb.asia-southeast1.firebasedatabase.app';
+var $=function(id){return document.getElementById(id)};
+setTimeout(function(){$('splash').style.opacity='0';
+setTimeout(function(){$('splash').style.display='none'},500)},1400);
+var from=null,to=null,base=0,fare=0,final=0,used=false,mins=0,rating=0,preVeh=0,rideId=null,waitTimer=null,otpCode='';
+var vehicles=[
+{name:'Bike',icon:'🏍️',desc:'Fastest • 1 person',mult:1,eta:2},
+{name:'Auto',icon:'🛺',desc:'Comfy • 3 persons',mult:1.6,eta:4},
+{name:'Cab',icon:'🚕',desc:'AC • 4 persons',mult:2.8,eta:5}];
+var veh=vehicles[0];
+var map=L.map('map',{zoomControl:false}).setView([13.0827,80.2707],12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+var me=null,pinA=null,pinB=null,lineObj=null,routeCoords=null;
+var hr=new Date().getHours(),nm=localStorage.getItem('sr_name')||'Rider';
+$('greet').innerText=(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+', '+nm+' 👋';
+function locate(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(function(p){
+var la=p.coords.latitude,lo=p.coords.longitude;
+if(!me)me=L.circleMarker([la,lo],{radius:9,color:'#fff',weight:3,fillColor:'#2471ff',fillOpacity:1}).addTo(map);
+me.setLatLng([la,lo]);map.setView([la,lo],15);
+from={name:'Current location',lat:la,lon:lo}},function(){alert('Location permission kodu CEO sir')})}
+locate();
+var places=("Guindy|13.0067|80.2206;Saidapet|13.0217|80.2231;T Nagar|13.0418|80.2341;Velachery|12.9815|80.218;Adyar|13.0012|80.2565;Mylapore|13.0339|80.2619;Anna Nagar|13.085|80.2101;Porur|13.0358|80.1569;Tambaram|12.9249|80.1;Chromepet|12.9516|80.1462;Pallavaram|12.9675|80.1491;Perungudi|12.9654|80.2461;Sholinganallur|12.901|80.2279;Medavakkam|12.9229|80.1927;Madipakkam|12.9647|80.1967;Nanganallur|12.9803|80.1906;Alandur|13.0039|80.2014;Vadapalani|13.05|80.2121;Kodambakkam|13.0517|80.2225;Koyambedu|13.0694|80.1948;Ambattur|13.1143|80.1548;Avadi|13.1067|80.098;Royapuram|13.1152|80.2951;Perambur|13.1165|80.2337;Kolathur|13.1247|80.215;Villivakkam|13.1127|80.2088;Mogappair|13.0878|80.175;Thiruvanmiyur|12.983|80.2594;Besant Nagar|13.0002|80.2668;Egmore|13.0732|80.2609;Chennai Central|13.0827|80.2707;Triplicane|13.0594|80.2755;Ashok Nagar|13.0382|80.212;KK Nagar|13.0405|80.1998;Virugambakkam|13.0522|80.1923;Valasaravakkam|13.0419|80.1753;Iyyappanthangal|13.0353|80.1157;Poonamallee|13.0473|80.0945;Madhavaram|13.1488|80.2316;Thiruvottiyur|13.1604|80.302;Nungambakkam|13.0569|80.2425;Kilpauk|13.0777|80.2419;Maduravoyal|13.0656|80.1617;Thoraipakkam|12.9416|80.2367;Pallikaranai|12.9386|80.203;Keelkattalai|12.9629|80.187;Adambakkam|12.9899|80.2069;Chitlapakkam|12.9419|80.1424;Perungalathur|12.9057|80.0923;Vandalur|12.8916|80.0819;Guduvancheri|12.8451|80.0618;Chennai Airport|13.06|80.169;Marina Beach|13.05|80.282;Phoenix Marketcity|12.991|80.217;Siruseri|12.835|80.22;Kelambakkam|12.789|80.221;Navalur|12.845|80.228")
+.split(';').map(function(s){var a=s.split('|');return{name:a[0],lat:+a[1],lon:+a[2]}});
+function pickSvc(i){preVeh=i;openS()}
+function openS(){$('searchBox').style.display='block';showList('');setTimeout(function(){$('drop').focus()},100)}
+function closeS(){$('searchBox').style.display='none'}
+function quick(n){openS();$('drop').value=n;showList(n)}
+function useCurrent(){locate();$('pickup').value='Current location';$('cur').innerText='✅ Set aachu';if(to)route()}
+function showList(q){q=(q||'').toLowerCase();$('list').innerHTML='';
+places.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1}).slice(0,10)
+.forEach(function(p){var d=document.createElement('div');d.className='place';
+d.innerHTML='<b>◎ '+p.name+'</b><br><span>Chennai area</span>';
+d.onclick=function(){pickPlace(p)};$('list').appendChild(d)})}
+function pickPlace(p){
+if(document.activeElement==$('pickup')){from=p;$('pickup').value=p.name;$('drop').focus();showList('')}
+else{to=p;$('drop').value=p.name;
+if(!from){from=places[2];$('pickup').value=from.name}route()}}
+$('drop').oninput=function(){showList(this.value)};
+$('pickup').oninput=function(){showList(this.value)};
+function render(){$('options').innerHTML='';
+vehicles.forEach(function(v){var d=document.createElement('div');
+d.className='card'+(v==veh?' sel':'');
+var f=Math.round(base*v.mult),fd=used?Math.round(f*.8):f;
+d.innerHTML='<div style="display:flex;align-items:center"><div class="ic">'+v.icon+'</div><div><h3 style="margin:0">'+v.name+'</h3><p class="small" style="margin:3px 0">'+v.desc+'</p><small>'+v.eta+' mins away • '+mins+' mins trip</small></div></div><div class="price">'+(used?'<small>₹'+f+'</small>':'')+'₹'+fd+'</div>';
+d.onclick=function(){veh=v;fare=Math.round(base*v.mult);final=used?Math.round(fare*.8):fare;
+$('bookBtn').innerText='Book '+v.name+' • ₹'+final;render()};
+$('options').appendChild(d)})}
+function route(){closeS();$('homeBox').style.display='none';$('fare').style.display='block';
+var dx=(to.lat-from.lat)*111,dy=(to.lon-from.lon)*108;
+var dist=Math.max(1,Math.sqrt(dx*dx+dy*dy)*1.3);
+mins=Math.max(3,Math.round(dist/25*60));base=Math.max(30,Math.round(dist*9));
+veh=vehicles[preVeh];fare=base;final=fare;used=false;$('coup').innerText='Apply';
+$('bookBtn').innerText='Book '+veh.name+' • ₹'+final;
+$('routeLine').innerText=from.name+' → '+to.name+' • '+dist.toFixed(1)+' km';render();
+if(pinA)map.removeLayer(pinA);if(pinB)map.removeLayer(pinB);if(lineObj)map.removeLayer(lineObj);
+pinA=L.marker([from.lat,from.lon]).addTo(map);pinB=L.marker([to.lat,to.lon]).addTo(map);
+fetch('https://router.project-osrm.org/route/v1/driving/'+from.lon+','+from.lat+';'+to.lon+','+to.lat+'?overview=full&geometries=geojson')
+.then(function(r){return r.json()}).then(function(d){var r=d.routes[0];
+dist=r.distance/1000;mins=Math.max(3,Math.round(r.duration/60));
+base=Math.max(30,Math.round(dist*9));fare=Math.round(base*veh.mult);
+final=used?Math.round(fare*.8):fare;
+$('bookBtn').innerText='Book '+veh.name+' • ₹'+final;
+$('routeLine').innerText=from.name+' → '+to.name+' • '+dist.toFixed(1)+' km • '+mins+' mins';render();
+routeCoords=r.geometry.coordinates.map(function(c){return[c[1],c[0]]});
+lineObj=L.geoJSON(r.geometry,{style:{color:'#111',weight:6}}).addTo(map);
+map.fitBounds(lineObj.getBounds(),{padding:[40,320]})})
+.catch(function(){map.fitBounds([[from.lat,from.lon],[to.lat,to.lon]],{padding:[40,320]})})}
+function coupon(){if(used)return;used=true;final=Math.round(fare*.8);
+$('coup').innerText='Applied ✅';$('bookBtn').innerText='Book '+veh.name+' • ₹'+final;render()}
+function book(){
+otpCode=String(Math.floor(1000+Math.random()*9000));
+$('fare').style.display='none';$('driver').style.display='block';$('bar').style.width='20%';
+fetch(DB+'/rides.json',{method:'POST',body:JSON.stringify({
+name:nm,pickup:from.name,drop:to.name,vehicle:veh.name,
+fare:final,otp:otpCode,status:'waiting',time:Date.now()})})
+.then(function(r){return r.json()}).then(function(d){rideId=d.name;
+waitTimer=setInterval(function(){
+fetch(DB+'/rides/'+rideId+'.json').then(function(r){return r.json()})
+.then(function(ride){if(ride&&ride.status=='accepted'){
+clearInterval(waitTimer);showDriver(ride)}})},3000)})
+.catch(function(){$('arrive').innerText='❌ Net problem, marubadiyum try pannu'})}
+
+function showDriver(ride){
+$('capName').innerText=ride.captain||'Captain';
+$('plate').innerText=ride.plate||'TN -- -- ----';
+$('vehLine').innerText=veh.icon+' '+veh.name+' • ₹'+final;
+$('dinfo').style.display='block';
+$('otp').innerHTML=otpCode.split('').map(function(n){return'<span>'+n+'</span>'}).join('');
+var sec=10;$('arrive').innerText=(ride.captain||'Captain')+' arriving... 🏍️';
+var t=setInterval(function(){sec--;$('bar').style.width=(20+(10-sec)*8)+'%';
+if(sec<=0){clearInterval(t);$('arrive').innerText='Captain vandhutan ✅';
+$('startBtn').style.display='block'}},1000)}
+function cancelRide(){clearInterval(waitTimer);
+if(rideId)fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',body:JSON.stringify({status:'cancelled'})});
+location.reload()}
+function startTrip(){
+if(rideId)fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',body:JSON.stringify({status:'started'})});
+$('driver').style.display='none';$('trip').style.display='block';$('tdrop').innerText=to.name;
+var step=0,t=setInterval(function(){step++;$('tbar').style.width=(step/15*100)+'%';
+var left=Math.ceil(mins*(1-step/15));$('teta').innerText=left>0?left+' mins':'Arriving';
+if(step>=15){clearInterval(t);complete()}},1000)}
+function complete(){
+if(rideId)fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',body:JSON.stringify({status:'completed'})});
+$('trip').style.display='none';$('done').style.display='block';$('total').innerText='₹'+final;
+$('bill').innerHTML='<div class="row"><span>'+veh.name+' fare</span><span>₹'+fare+'</span></div>'+
+(fare>final?'<div class="row"><span>FIRST20 discount</span><span style="color:#22aa55">-₹'+(fare-final)+'</span></div>':'')+
+'<div class="row"><span>Total • CEO 15% ₹'+Math.round(final*.15)+'</span><span>₹'+final+'</span></div>'}
+function payUPI(){
+if(UPI_ID=='YOURUPI@okaxis'){alert('CEO sir, code-la un Business UPI ID podu');return}
+location.href='upi://pay?pa='+UPI_ID+'&pn=SmartRide&am='+final+'&cu=INR&tn=SmartRideTrip';
+setTimeout(showRate,1500)}
+function showRate(){$('pay').style.display='none';$('rate').style.display='block';$('stars').innerHTML='';
+for(var i=1;i<=5;i++)(function(n){var s=document.createElement('span');s.innerText='★';
+s.onclick=function(){rating=n;Array.from($('stars').children).forEach(function(e,j){e.className=j<n?'on':''})};
+$('stars').appendChild(s)})(i)}
+function finish(){var h=[];try{h=JSON.parse(localStorage.getItem('sr_rides')||'[]')}catch(e){}
+h.unshift(veh.icon+' '+from.name+' → '+to.name+' • ₹'+final+' • ⭐ '+rating);
+localStorage.setItem('sr_rides',JSON.stringify(h.slice(0,10)));
+alert('Thanks CEO sir ⭐ '+rating);location.reload()}
+function showRides(){var h=[];try{h=JSON.parse(localStorage.getItem('sr_rides')||'[]')}catch(e){}
+alert(h.length?h.join('\n'):'Innum ride pannala')}
+function account(){var n=prompt('Un peru:',nm);if(n){localStorage.setItem('sr_name',n);location.reload()}}
 </script></body></html>

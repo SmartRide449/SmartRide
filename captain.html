@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartRide Captain</title>
+<style>body{font-family:Arial;margin:0;background:#0b0b12;color:#fff;padding:18px;text-align:center}.logo{width:80px;height:80px;margin:auto;border-radius:24px;background:linear-gradient(135deg,#6d28d9,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:bold}button{width:100%;padding:16px;margin:10px 0;border:0;border-radius:14px;background:#22c55e;font-size:17px;font-weight:bold}.card{background:#171724;padding:18px;border-radius:18px;line-height:1.7}.wallet{background:linear-gradient(135deg,#171724,#3b2f0b)}</style></head>
+<body><div class="logo">SR</div><h1>Captain App 🏍️</h1><p>SmartRide Partner</p>
+<button onclick="beep();box.innerHTML='🔔 Alarm Ready!<br>Ride vandha satham podum'">🔔 Alarm ON Pannu</button>
+<div class="card" id="box">🟢 Online<br>Ride-ku wait pannu Captain</div>
+<button id="accept" style="display:none" onclick="acceptRide()">✅ Ride Accept Pannu</button>
+<div class="card wallet"><h3>💰 Captain Wallet</h3><h2>₹0</h2><p>Ovvoru ride-layum 85% un wallet-ku varum<br>15% CEO commission pogum 👑</p></div>
+<script>
+let seen={},timer,rideId='';
+function beep(){let c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.3;o.start();o.stop(c.currentTime+.5);}
+async function check(){
+try{
+let d=await(await fetch('https://smartride-f9097-default-rtdb.asia-southeast1.firebasedatabase.app/rides.json')).json();
+if(!d)return;
+for(let id in d){let b=d[id];
+if(b.status=='waiting'&&!seen[id]){seen[id]=1;rideId=id;
+box.innerHTML='🚨 <b>PUDHU RIDE!</b><br>👤 '+b.name+'<br>📍 Pickup: '+b.pickup+'<br>🏁 Drop: '+b.drop+'<br>'+b.vehicle;
+accept.style.display='block';navigator.vibrate&&navigator.vibrate([500,200,500,200,500]);
+clearInterval(timer);beep();timer=setInterval(beep,1000);}}
+}catch(e){}
+}
+setInterval(check,3000);check();
+async function acceptRide(){clearInterval(timer);accept.style.display='none';
+await fetch('https://smartride-f9097-default-rtdb.asia-southeast1.firebasedatabase.app/rides/'+rideId+'.json',{method:'PATCH',body:JSON.stringify({status:'accepted'})});
+box.innerHTML='✅ <b>Ride Accept Aachu!</b><br>Pickup area-ku po Captain 🏍️';}
+</script></body></html>

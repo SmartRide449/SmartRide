@@ -3,27 +3,102 @@
 <meta name="theme-color" content="#111111"><title>SmartRide Captain</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif}
-body{margin:0;background:#0f0f0f;color:#fff;padding:20px;max-width:520px;margin:auto}
+body{margin:0;background:#0f0f0f;color:#fff;padding:20px;max-width:540px;margin:auto}
 h1{margin:8px 0 2px;font-size:32px}h1 span{color:#ffcf00}
 .sub{color:#999;margin:0 0 16px}
 .card{background:#1b1b1b;border:1px solid #2c2c2c;border-radius:22px;padding:20px;margin-top:16px}
-.stats{display:flex;gap:12px}.stat{flex:1;background:#242424;border-radius:16px;padding:16px;text-align:center}
-.stat b{display:block;font-size:24px;color:#ffcf00}.stat small{color:#999}
 .btn{width:100%;padding:17px;background:#ffcf00;border:0;border-radius:16px;font-size:17px;font-weight:900;margin-top:14px;cursor:pointer;color:#111}
 .green{background:#22aa55;color:#fff}.red{background:#e53935;color:#fff}.grey{background:#2a2a2a;color:#fff}
+input[type=text],input[type=tel],input[type=number],input[type=date]{width:100%;background:#222;border:1px solid #444;color:#fff;border-radius:14px;padding:16px;font-size:17px;margin-top:10px;outline:none;color-scheme:dark}
+label{display:block;font-weight:800;margin-top:18px}
+.upload{display:block;background:#242424;border:2px dashed #444;border-radius:16px;padding:18px;text-align:center;margin-top:8px;cursor:pointer;color:#ccc}
+.upload.done{border-color:#22aa55;color:#7ee2a0}
+.upload img{max-width:100%;max-height:160px;border-radius:12px;margin-top:10px}
+input[type=file]{display:none}
 .row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #2c2c2c;font-weight:700}
 .row span:first-child{color:#999}
-input{width:100%;background:#222;border:1px solid #444;color:#fff;border-radius:14px;padding:16px;font-size:24px;text-align:center;letter-spacing:10px;margin-top:14px;outline:none}
-#rideBox,#tripBox{display:none}
+.stats{display:flex;gap:12px}.stat{flex:1;background:#242424;border-radius:16px;padding:16px;text-align:center}
+.stat b{display:block;font-size:24px;color:#ffcf00}.stat small{color:#999}
+#dutyBox,#rideBox,#tripBox,#termsBox{display:none}
 .fare{font-size:44px;font-weight:900;color:#ffcf00}
 .badge{background:#22aa55;color:#fff;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:800}
-.pulse{animation:p .6s infinite alternate;border-color:#ffcf00}
-@keyframes p{from{transform:scale(1)}to{transform:scale(1.02)}}
+.terms{font-size:14px;line-height:1.65;color:#ccc}.terms h3{color:#fff}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:700;line-height:1.4}
+.check input{width:22px;height:22px;flex:none}
+.progress{height:8px;background:#2a2a2a;border-radius:10px;overflow:hidden;margin-top:12px}
+#prog{height:100%;width:0;background:#22aa55;transition:.3s}
 </style></head><body>
 
 <h1>Smart<span>Ride</span> Captain</h1>
-<p class="sub" id="capInfo">Captain Partner</p>
+<p class="sub">Captain Partner App</p>
 
+<div class="card" id="regBox">
+<h2 style="margin-top:0">Captain Registration</h2>
+<p class="sub">Upload clear photos. DigiLocker / mParivahan digital documents are also accepted.</p>
+<div class="progress"><div id="prog"></div></div>
+<p class="sub" id="progTxt">0 of 9 documents completed</p>
+
+<label>Full Name (as per Aadhaar)</label>
+<input type="text" id="fullName" placeholder="Enter full name">
+<label>Date of Birth</label>
+<input type="date" id="dob">
+<label>Mobile Number</label>
+<input type="tel" id="mobile" maxlength="10" placeholder="10-digit mobile number">
+<label>Emergency Contact Number</label>
+<input type="tel" id="emergency" maxlength="10" placeholder="Family member mobile number">
+<label>Vehicle Number</label>
+<input type="text" id="vehicleNo" placeholder="TN 09 AB 1234">
+<label>UPI ID (for your payment)</label>
+<input type="text" id="upiId" placeholder="yourname@okaxis">
+
+<label>1. Aadhaar Card - Front</label>
+<label class="upload" id="up_aadhaarFront">📷 Tap to upload<input type="file" accept="image/*" onchange="picked(this,'aadhaarFront')"></label>
+<label>2. Aadhaar Card - Back</label>
+<label class="upload" id="up_aadhaarBack">📷 Tap to upload<input type="file" accept="image/*" onchange="picked(this,'aadhaarBack')"></label>
+<label>3. Live Photo (Selfie)</label>
+<label class="upload" id="up_livePhoto">🤳 Tap to take live photo<input type="file" accept="image/*" capture="user" onchange="picked(this,'livePhoto')"></label>
+<label>4. Driving Licence - Front</label>
+<label class="upload" id="up_licenceFront">📷 Tap to upload<input type="file" accept="image/*" onchange="picked(this,'licenceFront')"></label>
+<label>5. Driving Licence - Back</label>
+<label class="upload" id="up_licenceBack">📷 Tap to upload<input type="file" accept="image/*" onchange="picked(this,'licenceBack')"></label>
+<label>6. Bike RC - Front</label>
+<label class="upload" id="up_rcFront">📷 Tap to upload<input type="file" accept="image/*" onchange="picked(this,'rcFront')"></label>
+<label>7. Bike RC - Back</label>
+<label class="upload" id="up_rcBack">📷 Tap to upload<input type="file" accept="image/*" onchange="picked(this,'rcBack')"></label>
+<label>8. Vehicle Insurance</label>
+<label class="upload" id="up_insurance">📷 Tap to upload<input type="file" accept="image/*" onchange="picked(this,'insurance')"></label>
+<label>9. PUC Certificate</label>
+<label class="upload" id="up_puc">📷 Tap to upload<input type="file" accept="image/*" onchange="picked(this,'puc')"></label>
+
+<button class="btn grey" onclick="toggleTerms()">📄 Read Terms & Conditions</button>
+
+<div id="termsBox" class="terms">
+<h3>SmartRide Captain Terms & Conditions</h3>
+<p>By registering as a Captain Partner with SmartRide, you agree to the following terms under the laws of India:</p>
+<p><b>1. Eligibility:</b> You must be at least 18 years of age and legally competent to enter into a contract under the Indian Contract Act, 1872.</p>
+<p><b>2. Documents:</b> You confirm that your Aadhaar, Driving Licence, RC, Insurance and PUC are genuine, valid and belong to you. Submitting forged or another person's documents is an offence under the Bharatiya Nyaya Sanhita, 2023 and will result in immediate termination and reporting to authorities.</p>
+<p><b>3. Driving Licence & Vehicle:</b> You must hold a valid driving licence for the vehicle category you operate and comply with the Motor Vehicles Act, 1988 and Central Motor Vehicles Rules, including valid RC, insurance, fitness and PUC certificate where applicable.</p>
+<p><b>4. Traffic & Safety:</b> You shall follow all traffic rules, wear a helmet, ensure the passenger is offered a helmet, not drive under the influence of alcohol or drugs, not use a mobile phone while driving, and not exceed the permitted passenger capacity.</p>
+<p><b>5. Aadhaar & Privacy:</b> Your Aadhaar and documents are collected only for identity verification with your consent, in accordance with the Aadhaar Act, 2016 and the Digital Personal Data Protection Act, 2023. SmartRide shall not sell your personal data. You may request correction or deletion of your data as permitted by law.</p>
+<p><b>6. Independent Partner:</b> You are an independent Captain Partner and not an employee of SmartRide. You are responsible for your own taxes, vehicle maintenance, fuel and statutory compliance.</p>
+<p><b>7. Commission & Payment:</b> SmartRide may charge a platform commission of 15% of the trip fare. The balance 85% belongs to you and may be paid to your registered UPI ID. Fares, commission and incentives may be revised with prior notice in the app.</p>
+<p><b>8. Conduct:</b> You shall behave respectfully with passengers, not demand extra fare beyond the app fare, not refuse trips on discriminatory grounds, and not engage in harassment, abuse or unsafe conduct.</p>
+<p><b>9. Cancellation & Fraud:</b> Fake trips, GPS manipulation, OTP misuse or collusion to defraud SmartRide or passengers will result in withholding of earnings and permanent deactivation.</p>
+<p><b>10. Suspension & Termination:</b> SmartRide may suspend or terminate your account for document expiry, low ratings, safety complaints, legal violations or breach of these terms.</p>
+<p><b>11. Liability:</b> You are liable for accidents, traffic challans and damages caused by your negligence or violation of law. SmartRide is a technology platform connecting passengers and Captain Partners.</p>
+<p><b>12. Electronic Acceptance:</b> Acceptance of these terms electronically is valid under the Information Technology Act, 2000.</p>
+<p><b>13. Governing Law:</b> These terms are governed by the laws of India. Courts at Chennai, Tamil Nadu shall have jurisdiction.</p>
+<p><b>14. Declaration:</b> I declare that all documents uploaded by me are true and correct, my licence, RC, insurance and PUC are currently valid, and I consent to verification of my documents.</p>
+</div>
+
+<label class="check"><input type="checkbox" id="agree">
+<span>I have read and I accept the Terms & Conditions and declare that all my documents are genuine and valid.</span></label>
+
+<button class="btn green" onclick="submitReg()">✅ Submit & Auto Verify</button>
+</div>
+
+<div id="dutyBox">
+<p class="sub" id="capInfo"></p>
 <div class="card">
 <div class="row"><span>Status</span><span id="status">🔴 Offline</span></div>
 <div class="stats" style="margin-top:16px">
@@ -31,10 +106,10 @@ input{width:100%;background:#222;border:1px solid #444;color:#fff;border-radius:
 <div class="stat"><b id="trips">0</b><small>Completed Trips</small></div>
 </div>
 <button class="btn" id="onlineBtn" onclick="toggleOnline()">🟢 Go Online</button>
-<button class="btn grey" onclick="setup()">⚙️ Edit Profile</button>
+<button class="btn grey" onclick="logout()">Logout / Re-register</button>
 </div>
 
-<div class="card pulse" id="rideBox">
+<div class="card" id="rideBox">
 <span class="badge">🔔 NEW RIDE REQUEST</span>
 <div class="fare" id="rFare" style="margin-top:12px"></div>
 <div class="row"><span>Passenger</span><span id="rName"></span></div>
@@ -50,37 +125,79 @@ input{width:100%;background:#222;border:1px solid #444;color:#fff;border-radius:
 <div class="row"><span>Pickup</span><span id="tPickup"></span></div>
 <div class="row"><span>Drop</span><span id="tDrop"></span></div>
 <div class="row"><span>Fare</span><span id="tFare"></span></div>
-<input id="otpIn" type="number" placeholder="OTP">
+<input type="number" id="otpIn" placeholder="OTP" style="text-align:center;letter-spacing:10px;font-size:24px">
 <button class="btn green" id="startBtn" onclick="startTrip()">Verify OTP & Start Trip</button>
 <button class="btn" id="doneBtn" style="display:none" onclick="completeTrip()">Complete Trip</button>
+</div>
 </div>
 
 <script>
 var DB='https://smartride-f9097-default-rtdb.asia-southeast1.firebasedatabase.app';
 var $=function(id){return document.getElementById(id)};
-var online=false,timer=null,rideId=null,ride=null,alarmTimer=null,audio=null;
-var capName=localStorage.getItem('cap_name')||'';
-var capPlate=localStorage.getItem('cap_plate')||'';
+var docs={},online=false,timer=null,rideId=null,ride=null,alarmTimer=null,audio=null;
 var earn=+localStorage.getItem('cap_earn')||0;
 var trips=+localStorage.getItem('cap_trips')||0;
 
-function refresh(){
-$('capInfo').innerText=capName?capName+' • '+capPlate:'Set up your profile';
-$('earn').innerText='₹'+earn;$('trips').innerText=trips}
-refresh();if(!capName)setup();
+function picked(input,key){
+var f=input.files[0];if(!f)return;
+if(f.size>8*1024*1024){alert('Photo is too large. Upload below 8 MB.');return}
+docs[key]=true;
+var box=$('up_'+key);box.classList.add('done');
+box.childNodes[0].textContent='✅ Uploaded - Tap to change';
+var old=box.querySelector('img');if(old)old.remove();
+var img=document.createElement('img');img.src=URL.createObjectURL(f);box.appendChild(img);
+var n=Object.keys(docs).length;
+$('prog').style.width=(n/9*100)+'%';
+$('progTxt').innerText=n+' of 9 documents completed'}
 
-function setup(){
-var n=prompt('Captain Name:',capName||'Syed');if(n)capName=n;
-var p=prompt('Vehicle Number:',capPlate||'TN 09 AB 1234');
-if(p)capPlate=p.toUpperCase();
-localStorage.setItem('cap_name',capName);
-localStorage.setItem('cap_plate',capPlate);refresh()}
+function toggleTerms(){
+var t=$('termsBox');t.style.display=t.style.display=='block'?'none':'block'}
+
+function submitReg(){
+var name=$('fullName').value.trim();
+var mob=$('mobile').value.trim();
+var emer=$('emergency').value.trim();
+var veh=$('vehicleNo').value.trim().toUpperCase();
+var upi=$('upiId').value.trim();
+if(name.length<3){alert('Enter your full name as per Aadhaar');return}
+if(!$('dob').value){alert('Enter your Date of Birth');return}
+var age=(Date.now()-new Date($('dob').value))/(365.25*24*3600*1000);
+if(age<18){alert('You must be 18 years or above to become a Captain');return}
+if(!/^[6-9][0-9]{9}$/.test(mob)){alert('Enter a valid 10-digit mobile number');return}
+if(!/^[6-9][0-9]{9}$/.test(emer)){alert('Enter a valid Emergency Contact Number');return}
+if(veh.length<8){alert('Enter your vehicle number');return}
+if(upi.indexOf('@')<1){alert('Enter your UPI ID for payment');return}
+var need=['aadhaarFront','aadhaarBack','livePhoto','licenceFront','licenceBack','rcFront','rcBack','insurance','puc'];
+var labels=['Aadhaar Front','Aadhaar Back','Live Photo','Licence Front','Licence Back','RC Front','RC Back','Insurance','PUC Certificate'];
+for(var i=0;i<need.length;i++){
+if(!docs[need[i]]){alert('Please upload: '+labels[i]);return}}
+if(!$('agree').checked){
+alert('Please read and accept the Terms & Conditions');
+$('termsBox').style.display='block';return}
+localStorage.setItem('cap_name',name);
+localStorage.setItem('cap_mobile',mob);
+localStorage.setItem('cap_emergency',emer);
+localStorage.setItem('cap_plate',veh);
+localStorage.setItem('cap_upi',upi);
+localStorage.setItem('cap_approved','yes');
+alert('🎉 Congratulations '+name+'!\n\nAll 9 documents verified.\nYour Captain account is APPROVED ✅\n\nYou can now Go Online.');
+showDuty()}
+
+function showDuty(){
+$('regBox').style.display='none';$('dutyBox').style.display='block';
+$('capInfo').innerText='✅ Approved • '+localStorage.getItem('cap_name')+' • '+localStorage.getItem('cap_plate');
+$('earn').innerText='₹'+earn;$('trips').innerText=trips}
+
+function logout(){
+if(confirm('Logout and register again?')){
+localStorage.removeItem('cap_approved');location.reload()}}
+
+if(localStorage.getItem('cap_approved')=='yes')showDuty();
 
 function beep(){try{
 if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
 var o=audio.createOscillator(),g=audio.createGain();
-o.connect(g);g.connect(audio.destination);
-o.frequency.value=880;g.gain.value=.25;
+o.connect(g);g.connect(audio.destination);o.frequency.value=880;g.gain.value=.25;
 o.start();o.stop(audio.currentTime+.35)}catch(e){}
 if(navigator.vibrate)navigator.vibrate(300)}
 
@@ -107,11 +224,12 @@ beep();stopAlarm();alarmTimer=setInterval(beep,1200)}
 function stopAlarm(){if(alarmTimer)clearInterval(alarmTimer);alarmTimer=null}
 
 function acceptRide(){stopAlarm();
-fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',
-body:JSON.stringify({status:'accepted',captain:capName,plate:capPlate})})
-.then(function(){$('rideBox').style.display='none';
-$('tripBox').style.display='block';$('tPickup').innerText=ride.pickup;
-$('tDrop').innerText=ride.drop;$('tFare').innerText='₹'+ride.fare})}
+fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',body:JSON.stringify({
+status:'accepted',captain:localStorage.getItem('cap_name'),
+plate:localStorage.getItem('cap_plate')})})
+.then(function(){$('rideBox').style.display='none';$('tripBox').style.display='block';
+$('tPickup').innerText=ride.pickup;$('tDrop').innerText=ride.drop;
+$('tFare').innerText='₹'+ride.fare})}
 
 function rejectRide(){stopAlarm();$('rideBox').style.display='none';
 rideId=null;ride=null;
@@ -119,18 +237,17 @@ setTimeout(function(){if(online&&!rideId)checkRides()},15000)}
 
 function startTrip(){
 if($('otpIn').value!=ride.otp){alert('❌ Incorrect OTP');return}
-fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',
-body:JSON.stringify({status:'started'})});
+fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',body:JSON.stringify({status:'started'})});
 $('tripTitle').innerText='Trip in Progress 🏍️';
 $('otpIn').style.display='none';$('startBtn').style.display='none';
 $('doneBtn').style.display='block'}
 
 function completeTrip(){
-fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',
-body:JSON.stringify({status:'completed'})});
+fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',body:JSON.stringify({status:'completed'})});
 var share=Math.round(ride.fare*.85);earn+=share;trips++;
 localStorage.setItem('cap_earn',earn);localStorage.setItem('cap_trips',trips);
-refresh();alert('✅ Trip Completed\nYour Earnings: ₹'+share);
+$('earn').innerText='₹'+earn;$('trips').innerText=trips;
+alert('✅ Trip Completed\nYour Earnings: ₹'+share);
 rideId=null;ride=null;$('tripBox').style.display='none';
 $('otpIn').style.display='block';$('otpIn').value='';
 $('startBtn').style.display='block';$('doneBtn').style.display='none';

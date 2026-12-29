@@ -1,19 +1,44 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartRide</title>
-<style>body{font-family:Arial;margin:0;background:#0b0b12;color:#fff;padding:18px}.logo{width:74px;height:74px;border-radius:22px;background:linear-gradient(135deg,#6d28d9,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:bold}input,select,button{width:100%;box-sizing:border-box;padding:15px;margin:8px 0;border-radius:14px;border:0;font-size:16px}button{background:#f59e0b;font-weight:bold}.card{background:#171724;padding:16px;border-radius:18px}</style></head>
-<body><div class="logo">SR</div><h1>SmartRide 🏍️</h1>
-<input id="name" placeholder="Un peru">
-<input id="pickup" list="areas" placeholder="📍 Pickup Area">
-<input id="drop" list="areas" placeholder="🏁 Drop Area">
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartRide</title>
+<style>
+body{font-family:Arial;margin:0;background:#0b0b12;color:#fff;padding:18px}
+.logo{width:80px;height:80px;border-radius:24px;background:linear-gradient(135deg,#6d28d9,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:bold}
+input,select,button{width:100%;box-sizing:border-box;padding:15px;margin:8px 0;border-radius:14px;border:0;font-size:16px}
+button{background:#f59e0b;font-weight:bold}
+.card{background:#171724;padding:16px;border-radius:18px;line-height:1.7}
+</style></head><body>
+<div class="logo">SR</div>
+<h1>SmartRide 🏍️</h1>
+<p>Chennai chinna chinna area ellame ride pogalam</p>
+<input id="riderName" placeholder="Un peru">
+<input id="pickup" list="areas" placeholder="📍 Pickup Area search pannu">
+<input id="drop" list="areas" placeholder="🏁 Drop Area search pannu">
 <datalist id="areas"></datalist>
-<select id="vehicle"><option>Bike 🏍️</option><option>Auto 🛺</option><option>Car 🚗</option></select>
+<select id="vehicle">
+<option>Bike 🏍️</option>
+<option>Auto 🛺</option>
+<option>Car 🚗</option>
+</select>
 <button onclick="book()">🚀 Ride Book Pannu</button>
-<div class="card" id="msg">Area select panni book pannu</div>
+<div class="card" id="msg">Area select panni book pannu CEO sir</div>
 <script>
-let areas=["T. Nagar","Saidapet","Guindy","Velachery","Adyar","Mylapore","Anna Nagar","Porur","Tambaram","Chromepet","Pallavaram","Perungudi","Sholinganallur","Medavakkam","Madipakkam","Nanganallur","Alandur","Vadapalani","Kodambakkam","Koyambedu","Ambattur","Avadi","Royapuram","Perambur","Kolathur","Villivakkam","Mogappair","Thiruvanmiyur","Besant Nagar","Egmore","Chennai Central","Triplicane","Ashok Nagar","KK Nagar","Virugambakkam","Valasaravakkam","Iyyappanthangal","Poonamallee","Madhavaram","Thiruvottiyur","Nungambakkam","Kilpauk","Maduravoyal","Thoraipakkam","Pallikaranai","Keelkattalai","Adambakkam","Chitlapakkam","Perungalathur","Vandalur","Guduvancheri"];
-areasEl=document.getElementById('areas');areasEl.innerHTML=areas.map(a=>`<option value="${a}">`).join('');
+let areas=["T. Nagar","Saidapet","Guindy","Velachery","Adyar","Mylapore","Anna Nagar","Porur","Tambaram","Chromepet","Pallavaram","Perungudi","Sholinganallur","Medavakkam","Madipakkam","Nanganallur","Alandur","Vadapalani","Kodambakkam","Koyambedu","Ambattur","Avadi","Royapuram","Washermanpet","Perambur","Kolathur","Villivakkam","Mogappair","Thiruvanmiyur","Besant Nagar","Egmore","Chennai Central","Triplicane","Mandaveli","Kotturpuram","Ashok Nagar","KK Nagar","Virugambakkam","Valasaravakkam","Iyyappanthangal","Mangadu","Kundrathur","Pammal","Meenambakkam","St. Thomas Mount","Little Mount","Nungambakkam","Chetpet","Kilpauk","Aminjikarai","Shenoy Nagar","Arumbakkam","Maduravoyal","Nolambur","Vanagaram","Poonamallee","Red Hills","Madhavaram","Manali","Ennore","Tondiarpet","Vyasarpadi","Kodungaiyur","Thiruvottiyur","Parrys","Broadway","Chintadripet","Chepauk","Santhome","Kottivakkam","Palavakkam","Neelankarai","Injambakkam","Semmancheri","Navalur","Siruseri","Kelambakkam","Thoraipakkam","Karapakkam","Pallikaranai","Keelkattalai","Moovarasampet","Adambakkam","Vanuvampet","Puzhuthivakkam","Ullagaram","Kovilambakkam","Nanmangalam","Sembakkam","Chitlapakkam","Hasthinapuram","Mudichur","Perungalathur","Vandalur","Urapakkam","Guduvancheri","Maraimalai Nagar"];
+document.getElementById('areas').innerHTML=areas.map(a=>'<option value="'+a+'">').join('');
 async function book(){
+let msg=document.getElementById('msg');
+let data={
+name:document.getElementById('riderName').value,
+pickup:document.getElementById('pickup').value,
+drop:document.getElementById('drop').value,
+vehicle:document.getElementById('vehicle').value,
+status:'waiting',
+time:Date.now()
+};
+if(!data.name||!data.pickup||!data.drop){msg.innerHTML='⚠️ Peru, Pickup, Drop ellame podu CEO sir';return;}
 msg.innerHTML='⏳ Captain-ku anupuren...';
-let r=await fetch('https://smartride-f9097-default-rtdb.asia-southeast1.firebasedatabase.app/rides.json',{method:'POST',body:JSON.stringify({name:name.value,pickup:pickup.value,drop:drop.value,vehicle:vehicle.value,status:'waiting',time:Date.now()})});
-msg.innerHTML=r.ok?'✅ <b>Ride Book Aachu!</b><br>Captain-ku alarm poachu 🔔':'❌ Error, marubadiyum try pannu';
+let r=await fetch('https://smartride-f9097-default-rtdb.asia-southeast1.firebasedatabase.app/rides.json',{
+method:'POST',body:JSON.stringify(data)});
+msg.innerHTML=r.ok?'✅ <b>Ride Book Aachu!</b><br>📍 '+data.pickup+' → 🏁 '+data.drop+'<br>Captain-ku alarm poachu 🔔':'❌ Error, marubadiyum try pannu';
 }
 </script></body></html>

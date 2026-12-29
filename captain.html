@@ -1,26 +1,138 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartRide Captain</title>
-<style>body{font-family:Arial;margin:0;background:#0b0b12;color:#fff;padding:18px;text-align:center}.logo{width:80px;height:80px;margin:auto;border-radius:24px;background:linear-gradient(135deg,#6d28d9,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:bold}button{width:100%;padding:16px;margin:10px 0;border:0;border-radius:14px;background:#22c55e;font-size:17px;font-weight:bold}.card{background:#171724;padding:18px;border-radius:18px;line-height:1.7}.wallet{background:linear-gradient(135deg,#171724,#3b2f0b)}</style></head>
-<body><div class="logo">SR</div><h1>Captain App 🏍️</h1><p>SmartRide Partner</p>
-<button onclick="beep();box.innerHTML='🔔 Alarm Ready!<br>Ride vandha satham podum'">🔔 Alarm ON Pannu</button>
-<div class="card" id="box">🟢 Online<br>Ride-ku wait pannu Captain</div>
-<button id="accept" style="display:none" onclick="acceptRide()">✅ Ride Accept Pannu</button>
-<div class="card wallet"><h3>💰 Captain Wallet</h3><h2>₹0</h2><p>Ovvoru ride-layum 85% un wallet-ku varum<br>15% CEO commission pogum 👑</p></div>
+<!DOCTYPE html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111"><title>SmartRide Captain</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#0f0f0f;color:#fff;padding:20px;max-width:520px;margin:auto}
+h1{margin:8px 0 2px;font-size:32px}h1 span{color:#ffcf00}
+.sub{color:#999;margin:0 0 16px}
+.card{background:#1b1b1b;border:1px solid #2c2c2c;border-radius:22px;padding:20px;margin-top:16px}
+.stats{display:flex;gap:12px}.stat{flex:1;background:#242424;border-radius:16px;padding:16px;text-align:center}
+.stat b{display:block;font-size:24px;color:#ffcf00}.stat small{color:#999}
+.btn{width:100%;padding:17px;background:#ffcf00;border:0;border-radius:16px;font-size:17px;font-weight:900;margin-top:14px;cursor:pointer;color:#111}
+.green{background:#22aa55;color:#fff}.red{background:#e53935;color:#fff}.grey{background:#2a2a2a;color:#fff}
+.row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #2c2c2c;font-weight:700}
+.row span:first-child{color:#999}
+input{width:100%;background:#222;border:1px solid #444;color:#fff;border-radius:14px;padding:16px;font-size:24px;text-align:center;letter-spacing:10px;margin-top:14px;outline:none}
+#rideBox,#tripBox{display:none}
+.fare{font-size:44px;font-weight:900;color:#ffcf00}
+.badge{background:#22aa55;color:#fff;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:800}
+.pulse{animation:p .6s infinite alternate;border-color:#ffcf00}
+@keyframes p{from{transform:scale(1)}to{transform:scale(1.02)}}
+</style></head><body>
+
+<h1>Smart<span>Ride</span> Captain</h1>
+<p class="sub" id="capInfo">Captain Partner</p>
+
+<div class="card">
+<div class="row"><span>Status</span><span id="status">🔴 Offline</span></div>
+<div class="stats" style="margin-top:16px">
+<div class="stat"><b id="earn">₹0</b><small>Today's Earnings (85%)</small></div>
+<div class="stat"><b id="trips">0</b><small>Completed Trips</small></div>
+</div>
+<button class="btn" id="onlineBtn" onclick="toggleOnline()">🟢 Go Online</button>
+<button class="btn grey" onclick="setup()">⚙️ Edit Profile</button>
+</div>
+
+<div class="card pulse" id="rideBox">
+<span class="badge">🔔 NEW RIDE REQUEST</span>
+<div class="fare" id="rFare" style="margin-top:12px"></div>
+<div class="row"><span>Passenger</span><span id="rName"></span></div>
+<div class="row"><span>Pickup</span><span id="rPickup"></span></div>
+<div class="row"><span>Drop</span><span id="rDrop"></span></div>
+<div class="row"><span>Vehicle</span><span id="rVeh"></span></div>
+<button class="btn green" onclick="acceptRide()">✅ Accept Ride</button>
+<button class="btn red" onclick="rejectRide()">Decline</button>
+</div>
+
+<div class="card" id="tripBox">
+<h2 id="tripTitle" style="margin-top:0">Proceed to Pickup 🏍️</h2>
+<div class="row"><span>Pickup</span><span id="tPickup"></span></div>
+<div class="row"><span>Drop</span><span id="tDrop"></span></div>
+<div class="row"><span>Fare</span><span id="tFare"></span></div>
+<input id="otpIn" type="number" placeholder="OTP">
+<button class="btn green" id="startBtn" onclick="startTrip()">Verify OTP & Start Trip</button>
+<button class="btn" id="doneBtn" style="display:none" onclick="completeTrip()">Complete Trip</button>
+</div>
+
 <script>
-let seen={},timer,rideId='';
-function beep(){let c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.3;o.start();o.stop(c.currentTime+.5);}
-async function check(){
-try{
-let d=await(await fetch('https://smartride-f9097-default-rtdb.asia-southeast1.firebasedatabase.app/rides.json')).json();
-if(!d)return;
-for(let id in d){let b=d[id];
-if(b.status=='waiting'&&!seen[id]){seen[id]=1;rideId=id;
-box.innerHTML='🚨 <b>PUDHU RIDE!</b><br>👤 '+b.name+'<br>📍 Pickup: '+b.pickup+'<br>🏁 Drop: '+b.drop+'<br>'+b.vehicle;
-accept.style.display='block';navigator.vibrate&&navigator.vibrate([500,200,500,200,500]);
-clearInterval(timer);beep();timer=setInterval(beep,1000);}}
-}catch(e){}
-}
-setInterval(check,3000);check();
-async function acceptRide(){clearInterval(timer);accept.style.display='none';
-await fetch('https://smartride-f9097-default-rtdb.asia-southeast1.firebasedatabase.app/rides/'+rideId+'.json',{method:'PATCH',body:JSON.stringify({status:'accepted'})});
-box.innerHTML='✅ <b>Ride Accept Aachu!</b><br>Pickup area-ku po Captain 🏍️';}
+var DB='https://smartride-f9097-default-rtdb.asia-southeast1.firebasedatabase.app';
+var $=function(id){return document.getElementById(id)};
+var online=false,timer=null,rideId=null,ride=null,alarmTimer=null,audio=null;
+var capName=localStorage.getItem('cap_name')||'';
+var capPlate=localStorage.getItem('cap_plate')||'';
+var earn=+localStorage.getItem('cap_earn')||0;
+var trips=+localStorage.getItem('cap_trips')||0;
+
+function refresh(){
+$('capInfo').innerText=capName?capName+' • '+capPlate:'Set up your profile';
+$('earn').innerText='₹'+earn;$('trips').innerText=trips}
+refresh();if(!capName)setup();
+
+function setup(){
+var n=prompt('Captain Name:',capName||'Syed');if(n)capName=n;
+var p=prompt('Vehicle Number:',capPlate||'TN 09 AB 1234');
+if(p)capPlate=p.toUpperCase();
+localStorage.setItem('cap_name',capName);
+localStorage.setItem('cap_plate',capPlate);refresh()}
+
+function beep(){try{
+if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
+var o=audio.createOscillator(),g=audio.createGain();
+o.connect(g);g.connect(audio.destination);
+o.frequency.value=880;g.gain.value=.25;
+o.start();o.stop(audio.currentTime+.35)}catch(e){}
+if(navigator.vibrate)navigator.vibrate(300)}
+
+function toggleOnline(){
+online=!online;
+$('status').innerText=online?'🟢 Online • Waiting for rides':'🔴 Offline';
+$('onlineBtn').innerText=online?'🔴 Go Offline':'🟢 Go Online';beep();
+if(online){checkRides();timer=setInterval(checkRides,3000)}
+else{clearInterval(timer);stopAlarm();$('rideBox').style.display='none'}}
+
+function checkRides(){if(rideId)return;
+fetch(DB+'/rides.json').then(function(r){return r.json()}).then(function(all){
+if(!all)return;var ids=Object.keys(all);
+for(var i=ids.length-1;i>=0;i--){var r=all[ids[i]];
+if(r&&r.status=='waiting'&&Date.now()-r.time<5*60*1000){
+rideId=ids[i];ride=r;showRide();return}}}).catch(function(){})}
+
+function showRide(){
+$('rFare').innerText='₹'+ride.fare;$('rName').innerText=ride.name;
+$('rPickup').innerText=ride.pickup;$('rDrop').innerText=ride.drop;
+$('rVeh').innerText=ride.vehicle;$('rideBox').style.display='block';
+beep();stopAlarm();alarmTimer=setInterval(beep,1200)}
+
+function stopAlarm(){if(alarmTimer)clearInterval(alarmTimer);alarmTimer=null}
+
+function acceptRide(){stopAlarm();
+fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',
+body:JSON.stringify({status:'accepted',captain:capName,plate:capPlate})})
+.then(function(){$('rideBox').style.display='none';
+$('tripBox').style.display='block';$('tPickup').innerText=ride.pickup;
+$('tDrop').innerText=ride.drop;$('tFare').innerText='₹'+ride.fare})}
+
+function rejectRide(){stopAlarm();$('rideBox').style.display='none';
+rideId=null;ride=null;
+setTimeout(function(){if(online&&!rideId)checkRides()},15000)}
+
+function startTrip(){
+if($('otpIn').value!=ride.otp){alert('❌ Incorrect OTP');return}
+fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',
+body:JSON.stringify({status:'started'})});
+$('tripTitle').innerText='Trip in Progress 🏍️';
+$('otpIn').style.display='none';$('startBtn').style.display='none';
+$('doneBtn').style.display='block'}
+
+function completeTrip(){
+fetch(DB+'/rides/'+rideId+'.json',{method:'PATCH',
+body:JSON.stringify({status:'completed'})});
+var share=Math.round(ride.fare*.85);earn+=share;trips++;
+localStorage.setItem('cap_earn',earn);localStorage.setItem('cap_trips',trips);
+refresh();alert('✅ Trip Completed\nYour Earnings: ₹'+share);
+rideId=null;ride=null;$('tripBox').style.display='none';
+$('otpIn').style.display='block';$('otpIn').value='';
+$('startBtn').style.display='block';$('doneBtn').style.display='none';
+$('tripTitle').innerText='Proceed to Pickup 🏍️'}
 </script></body></html>

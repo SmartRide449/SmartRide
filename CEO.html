@@ -1,147 +1,44 @@
-<!DOCTYPE html><html><head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0b0f"><title>SmartRide CEO</title>
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartRide CEO</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0b0b0f;color:#fff;padding:18px;max-width:560px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:24px;font-weight:900}.logo span{color:#ffcf00}
-.ceo{display:flex;align-items:center;gap:10px;background:#17171f;border:1px solid #26262f;padding:8px 14px 8px 8px;border-radius:30px}
-.ceo img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #ffcf00}
-.small{color:#999;font-size:13px}
-.hero{background:linear-gradient(130deg,#ffcf00,#ff9d00);color:#111;border-radius:24px;padding:22px;margin-top:18px}
-.hero small{font-weight:700;opacity:.7}
-.hero h1{font-size:46px;margin:4px 0}
-.hero .row2{display:flex;gap:10px;margin-top:14px}
-.hero .box{flex:1;background:#0002;border-radius:16px;padding:12px}
-.hero .box b{font-size:20px;display:block}
-.grid{display:flex;gap:10px;margin-top:12px}
-.card{flex:1;background:#17171f;border:1px solid #26262f;border-radius:20px;padding:16px}
-.card b{font-size:24px;display:block;margin-top:4px}
-.green{color:#2ee06f}.yellow{color:#ffcf00}.red{color:#ff5a5a}
-h3{margin:24px 0 10px}
-.bars{display:flex;align-items:flex-end;gap:8px;height:130px;background:#17171f;border:1px solid #26262f;border-radius:20px;padding:16px}
-.barWrap{flex:1;text-align:center}
-.bar{background:linear-gradient(#ffcf00,#ff9d00);border-radius:8px 8px 0 0;margin:auto;width:100%}
-.barWrap small{color:#888;display:block;margin-top:6px}
-.txn{display:flex;justify-content:space-between;align-items:center;background:#17171f;border:1px solid #26262f;border-radius:16px;padding:14px;margin-top:8px}
-.txn b{display:block}.amt{text-align:right}.amt b{color:#2ee06f}
-table{width:100%;border-collapse:collapse;background:#17171f;border:1px solid #26262f;border-radius:20px;overflow:hidden}
-td,th{padding:13px;text-align:left;border-bottom:1px solid #23232c;font-size:14px}
-th{color:#999}
-.btn{width:100%;padding:17px;background:#ffcf00;border:0;border-radius:16px;font-size:17px;font-weight:900;margin-top:16px;cursor:pointer;color:#111}
-.btn:active{transform:scale(.98)}
-.ghost{background:#17171f;color:#fff;border:1px solid #333}
-.rate{display:flex;align-items:center;gap:12px;background:#17171f;border:1px solid #26262f;border-radius:20px;padding:16px}
-input[type=range]{flex:1;accent-color:#ffcf00}
-.live{color:#2ee06f;font-weight:800}
-.dot{display:inline-block;width:9px;height:9px;background:#2ee06f;border-radius:50%;animation:blink 1s infinite alternate}
-@keyframes blink{from{opacity:.3}to{opacity:1}}
+body{margin:0;font-family:Arial;background:#0b0b12;color:#fff}
+.head{padding:22px;background:linear-gradient(135deg,#6d28d9,#f59e0b)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.card{background:#171724;border:1px solid #2a2a3d;border-radius:18px;padding:16px;margin:0 14px 14px}
+.grid .card{margin:0}.big{font-size:26px;font-weight:bold}.gold{color:#fbbf24}
+button{width:100%;padding:13px;border:0;border-radius:12px;background:#f59e0b;font-weight:bold;font-size:16px}
+input{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;font-size:16px}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2a2a3d}
+.bar{height:12px;background:#6d28d9;border-radius:10px;margin:6px 0 14px}
 </style></head><body>
-<div class="top"><div class="logo">Smart<span>Ride</span> CEO</div>
- <div class="ceo"><img src="IMG-20261228-WA9518.jpg" onerror="this.src='https://i.pravatar.cc/150?img=12'"><div><h2>Syed Mohamed</h2><p>CEO • SmartRide</p></div><span class="live">● LIVE</span></div>
-<p class="small"><span class="dot"></span> <span class="live">LIVE</span> • <span id="dateTxt"></span> • Chennai</p>
-<div class="hero">
-<small>💰 CEO COMMISSION • TODAY</small>
-<h1 id="ceoMoney">₹0</h1>
-<div class="small" style="color:#333;font-weight:700" id="heroSub"></div>
-<div class="row2">
-<div class="box"><small>Total collection</small><b id="totalColl">₹0</b></div>
-<div class="box"><small>Captain payout</small><b id="capPay">₹0</b></div>
-</div></div>
+<div class="head"><h1>👑 SmartRide CEO</h1><p>Founder Control Room • Commission 15%</p></div>
 <div class="grid">
-<div class="card">🧾 Rides today<b id="rideCount">0</b><span class="small green" id="rideUp"></span></div>
-<div class="card">🏍️ Captains online<b id="capOnline">1</b><span class="small">Syed + team</span></div>
-<div class="card">⭐ Rating<b>4.8</b><span class="small">Customer happy</span></div>
+<div class="card">💰 Innaiku Collection<div class="big">₹18,450</div></div>
+<div class="card">👑 En Commission<div class="big gold">₹2,768</div></div>
+<div class="card">🏍️ Live Rides<div class="big">42</div></div>
+<div class="card">🟢 Captains Online<div class="big">128</div></div>
 </div>
-<h3>⚙️ Un commission rate</h3>
-<div class="rate"><b id="rateTxt">20%</b>
-<input type="range" id="rate" min="5" max="40" value="20" oninput="setRate()">
-<span class="small">Captain-ku <b id="capRateTxt" style="color:#fff">80%</b></span></div>
-<h3>📊 Indha vaaram commission</h3>
-<div class="bars" id="bars"></div>
-<h3>👨‍✈️ Captains</h3>
-<table><tr><th>Captain</th><th>Rides</th><th>Collection</th><th>Un commission</th></tr>
-<tbody id="capTable"></tbody></table>
-<h3>💳 Live payments <span class="small">(customer pay pandradhu)</span></h3>
-<div id="txns"></div>
-<button class="btn" onclick="withdraw()">🏦 Commission withdraw pannu</button>
-<button class="btn ghost" onclick="report()">📄 Today report paaru</button>
-<p class="small" style="text-align:center;margin-top:18px">SmartRide © CEO Syed • Chennai 🏍️</p>
+<div class="card"><h3>💸 Wallet Commission Calculator</h3>
+<input id="fare" type="number" placeholder="Ride fare ₹">
+<p id="res">Fare podu CEO sir</p>
+<button onclick="calc()">15% Calculate Pannu</button></div>
+<div class="card"><h3>🔥 Demand Heatmap</h3>
+Chennai Central<div class="bar" style="width:95%"></div>
+T. Nagar<div class="bar" style="width:80%"></div>
+Velachery<div class="bar" style="width:65%"></div>
+<button onclick="alert('⚡ Surge ON: Fare 1.5x')">⚡ Surge Pricing ON Pannu</button></div>
+<div class="card"><h3>🏍️ Captain Payouts</h3>
+<div class="row"><span>Ramesh</span><b>₹4,250</b></div>
+<div class="row"><span>Kumar</span><b>₹3,910</b></div>
+<div class="row"><span>Arun</span><b>₹3,485</b></div>
+<br><button onclick="alert('✅ Ella payout-um approve aachu CEO sir')">✅ Payout Approve Pannu</button></div>
+<div class="card"><h3>🔴 SOS & Fraud Alert</h3>
+<div class="row"><span>SOS Alerts</span><b style="color:#4ade80">0 • Safe</b></div>
+<div class="row"><span>Fake Ride Alert</span><b style="color:#4ade80">0</b></div>
+<div class="row"><span>Complaints</span><b>2 Pending</b></div></div>
 <script>
-var $=function(id){return document.getElementById(id)};
-$('dateTxt').innerText=new Date().toDateString();
-var rate=+localStorage.getItem('ceo_rate')||20;
-$('rate').value=rate;
-var total=+localStorage.getItem('ceo_total')||0;
-var rides=+localStorage.getItem('ceo_rides')||0;
-var captains=[
-{name:'Syed (CEO) 👑',rides:0,coll:0},
-{name:'Arun',rides:0,coll:0},
-{name:'Vijay',rides:0,coll:0},
-{name:'Kumar',rides:0,coll:0}];
-try{var saved=JSON.parse(localStorage.getItem('ceo_caps')||'null');if(saved)captains=saved}catch(e){}
-var areas=['Guindy','T Nagar','Velachery','Anna Nagar','Adyar','Koyambedu','Tambaram','Porur','Mylapore','Airport','Marina','Sholinganallur'];
-var custs=['Priya','Rahul','Divya','Manoj','Sneha','Anitha','Kavitha','Deepak'];
-function money(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
-function render(){
-var ceo=total*rate/100,cap=total-ceo;
-$('ceoMoney').innerText=money(ceo);
-$('totalColl').innerText=money(total);
-$('capPay').innerText=money(cap);
-$('heroSub').innerText='Customer pay pannadhu '+money(total)+' • Unakku '+rate+'% = '+money(ceo);
-$('rideCount').innerText=rides;
-$('rideUp').innerText=rides?('Avg '+money(total/Math.max(1,rides))+'/ride'):'';
-$('rateTxt').innerText=rate+'%';$('capRateTxt').innerText=(100-rate)+'%';
-$('capOnline').innerText=captains.length;
-$('capTable').innerHTML=captains.map(function(c){
-return '<tr><td><b>'+c.name+'</b></td><td>'+c.rides+'</td><td>'+money(c.coll)+'</td><td class="yellow"><b>'+money(c.coll*rate/100)+'</b></td></tr>'}).join('');
-localStorage.setItem('ceo_total',total);localStorage.setItem('ceo_rides',rides);
-localStorage.setItem('ceo_caps',JSON.stringify(captains));localStorage.setItem('ceo_rate',rate)}
-function setRate(){rate=+$('rate').value;render()}
-var week=[420,610,380,720,890,1240,0];
-var days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-function drawBars(){week[6]=total*rate/100;
-var mx=Math.max.apply(null,week.concat([100]));
-$('bars').innerHTML=week.map(function(v,i){
-return '<div class="barWrap"><div class="bar" style="height:'+Math.max(6,v/mx*88)+'px"></div><small>'+days[i]+'<br>'+money(v)+'</small></div>'}).join('')}
-function addTxn(){
-var fare=[30,45,60,80,95,120,150,180,220,260][Math.floor(Math.random()*10)];
-var a=areas[Math.floor(Math.random()*areas.length)],b;
-do{b=areas[Math.floor(Math.random()*areas.length)]}while(b==a);
-var cust=custs[Math.floor(Math.random()*custs.length)];
-var cap=captains[Math.floor(Math.random()*captains.length)];
-var pay=Math.random()>.45?'UPI 📱':'Cash 💵';
-total+=fare;rides++;cap.rides++;cap.coll+=fare;
-var ceoCut=fare*rate/100,capCut=fare-ceoCut;
-var d=document.createElement('div');d.className='txn';
-d.innerHTML='<div><b>'+cust+' • '+money(fare)+' '+pay+'</b><span class="small">'+a+' → '+b+' • Captain '+cap.name+'</span></div>'+
-'<div class="amt"><b>+'+money(ceoCut)+'</b><span class="small">un commission<br>Captain '+money(capCut)+'</span></div>';
-var box=$('txns');box.insertBefore(d,box.firstChild);
-while(box.children.length>8)box.removeChild(box.lastChild);
-render();drawBars();
-setTimeout(addTxn,5000+Math.random()*6000)}
-function withdraw(){var ceo=total*rate/100;
-if(ceo<1){alert('Innum commission varala CEO sir');return}
-alert('🏦 '+money(ceo)+' un bank account-ku anupiyachu CEO sir ✅\n\n7845484281 • Syed')}
-function report(){alert('📄 TODAY REPORT\n\n'+
-'Total collection: '+money(total)+'\n'+
-'Rides: '+rides+'\n'+
-'CEO commission ('+rate+'%): '+money(total*rate/100)+'\n'+
-'Captain payout: '+money(total*(100-rate)/100)+'\n\n'+
-'SmartRide CEO: Syed 👑')}
-render();drawBars();
-setTimeout(addTxn,1500);<div style="background:#fff;margin:16px;padding:16px;border-radius:16px">
-<h3>💰 Commission 15%</h3>
-<input id="fare" type="number" placeholder="Ride fare ₹" style="width:100%;padding:12px;font-size:16px">
-<button onclick="calc()" style="width:100%;padding:12px;margin-top:10px;background:#000;color:#fff;border:0;border-radius:10px">Calculate</button>
-<p id="result"></p>
-</div>
-<script>
-function calc(){
-let f=+document.getElementById('fare').value;
-document.getElementById('result').innerHTML=
-'👑 CEO 15%: <b>₹'+(f*0.15)+'</b><br>🏍️ Captain 85%: <b>₹'+(f*0.85)+'</b>';
-}
-</script>
+function calc(){let f=+document.getElementById('fare').value;
+document.getElementById('res').innerHTML=
+'👑 CEO Wallet 15%: <b>₹'+(f*.15).toFixed(0)+'</b><br>🏍️ Captain Wallet 85%: <b>₹'+(f*.85).toFixed(0)+'</b>';}
 </script></body></html>
